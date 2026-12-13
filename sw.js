@@ -1,5 +1,5 @@
 // Keeps the app working offline. The page is fetched fresh when online, so a new version shows on the next open.
-const CACHE = "nextaction-vmxl3l01k";
+const CACHE = "nextaction-vmxlsschn";
 const FILES = ["./", "index.html", "app.js", "styles.css", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
