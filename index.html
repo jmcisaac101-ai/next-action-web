@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00897B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Next Action">
+<meta name="description" content="Getting Things Done, with an AI helper. Your lists stay on your device.">
+<title>Next Action</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app"><p style="padding:24px">Loading...</p></div>
+<input type="file" id="snapInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="docsInput" accept="application/pdf,image/*,text/*,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+<input type="file" id="importInput" accept="application/json,text/plain,.json" hidden>
+<noscript>Next Action needs JavaScript turned on.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
