@@ -61,6 +61,7 @@ small { font-size: 13px; }
 .btn.small { font-size: 13px; padding: 4px 8px; min-height: 32px; white-space: nowrap; }
 .btn.light { color: #fff; }
 .btn.ask { color: #5E35B1; } .btn.filled.ask { background: #5E35B1; color: #fff; }
+.btn.inspire { color: #EF6C00; } .btn.filled.inspire { background: #EF6C00; color: #fff; }
 .btn:disabled { opacity: .4; cursor: default; }
 .btn:active:not(:disabled) { filter: brightness(.92); }
 .rowb { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 8px 0; }
@@ -110,6 +111,7 @@ textarea { resize: vertical; }
 .quote { background: color-mix(in srgb, #00897B 8%, var(--surface)); border-radius: 12px; padding: 12px; margin: 8px 0; }
 .quote p { font-style: italic; margin: 0; font-size: 15px; }
 .quote small { color: #00897B; display: block; margin-top: 4px; }
+.quote-nav { display: flex; justify-content: space-between; align-items: center; margin: 4px -8px -8px; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin: 8px 0; }
 .tile { border: 0; border-radius: 12px; background: color-mix(in srgb, var(--c) 12%, var(--surface)); padding: 10px; text-align: left; color: var(--text); font: 13px var(--font); display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
