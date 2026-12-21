@@ -1,6 +1,26 @@
-// Keeps the app working offline. The page is fetched fresh when online, so a new version shows on the next open.
-const CACHE = "nextaction-vmxm470et";
-const FILES = ["./", "index.html", "app.js", "styles.css", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
+// Keeps the app working offline. Fetches fresh copies when online so a published update appears right away.
+const CACHE = "nextaction-v1.6.0";
+const FILES = [
+  "./",
+  "index.html",
+  "styles.css",
+  "manifest.webmanifest",
+  "apple-touch-icon.png",
+  "icon-192.png",
+  "icon-512.png",
+  "src/main.js",
+  "src/model.js",
+  "src/store.js",
+  "src/ui.js",
+  "src/screens.js",
+  "src/pages.js",
+  "src/ai.js",
+  "src/device.js",
+  "src/quotes.js",
+  "src/unstick.js",
+  "src/workflow.js",
+  "src/mindmap.js",
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
