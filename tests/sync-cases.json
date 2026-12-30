@@ -1,0 +1,3950 @@
+[
+ {
+  "name": "different fields of one task are both kept",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber today",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Home",
+      "createdAt": 1000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber today",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Home",
+     "createdAt": 1000
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 11,
+    "body": {
+     "id": "t1",
+     "title": "Call the plumber today",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Home",
+     "createdAt": 1000
+    }
+   }
+  ]
+ },
+ {
+  "name": "the same field: the last device to sync wins",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Mine",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "t1",
+      "title": "Theirs",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Mine",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 11,
+    "body": {
+     "id": "t1",
+     "title": "Mine",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   }
+  ]
+ },
+ {
+  "name": "a field cleared here stays cleared",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": null,
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "t1",
+      "title": "New title",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "New title",
+     "notes": "",
+     "kind": "NEXT",
+     "createdAt": 1000
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 11,
+    "body": {
+     "id": "t1",
+     "title": "New title",
+     "notes": "",
+     "kind": "NEXT",
+     "createdAt": 1000
+    }
+   }
+  ]
+ },
+ {
+  "name": "finished elsewhere, reworded here",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Ring the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "DONE",
+      "context": "Phone",
+      "createdAt": 1000,
+      "doneAt": 2000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Ring the plumber",
+     "notes": "",
+     "kind": "DONE",
+     "context": "Phone",
+     "createdAt": 1000,
+     "doneAt": 2000
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 11,
+    "body": {
+     "id": "t1",
+     "title": "Ring the plumber",
+     "notes": "",
+     "kind": "DONE",
+     "context": "Phone",
+     "createdAt": 1000,
+     "doneAt": 2000
+    }
+   }
+  ]
+ },
+ {
+  "name": "moved to two places: the whole move from this device",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "CALENDAR",
+     "context": "Phone",
+     "createdAt": 1000,
+     "date": "2027-01-05"
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "DONE",
+      "context": "Phone",
+      "createdAt": 1000,
+      "doneAt": 2000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "CALENDAR",
+     "context": "Phone",
+     "createdAt": 1000,
+     "date": "2027-01-05"
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 11,
+    "body": {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "CALENDAR",
+     "context": "Phone",
+     "createdAt": 1000,
+     "date": "2027-01-05"
+    }
+   }
+  ]
+ },
+ {
+  "name": "deleted elsewhere, untouched here: goes",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11,
+     "deleted": true,
+     "body": {}
+    }
+   ]
+  },
+  "expect": {
+   "items": []
+  },
+  "sends": []
+ },
+ {
+  "name": "deleted elsewhere, edited here: the edit wins",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Still needed",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11,
+     "deleted": true,
+     "body": {}
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Still needed",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 11,
+    "body": {
+     "id": "t1",
+     "title": "Still needed",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   }
+  ]
+ },
+ {
+  "name": "deleted here, edited elsewhere: the edit wins",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "t1",
+      "title": "Edited",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Edited",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ]
+  },
+  "sends": []
+ },
+ {
+  "name": "deleted here: the delete is sent",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": []
+  },
+  "expect": {
+   "items": []
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 5,
+    "deleted": true
+   }
+  ]
+ },
+ {
+  "name": "fields from a newer version of the app are kept on the server",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Edited here",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000,
+      "futureField": {
+       "a": 1
+      }
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": []
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Edited here",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 5,
+    "body": {
+     "id": "t1",
+     "title": "Edited here",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000,
+     "futureField": {
+      "a": 1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "a change made while syncing goes out next time",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Second edit",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/t1": {
+     "rev": 5,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 5,
+    "body": {
+     "id": "t1",
+     "title": "First edit",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   }
+  ],
+  "reply": {
+   "rev": 11,
+   "accepted": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11
+    }
+   ],
+   "records": []
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Second edit",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 11,
+    "body": {
+     "id": "t1",
+     "title": "Second edit",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   }
+  ]
+ },
+ {
+  "name": "the reply to a new task was lost: a later edit here is kept",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Edited since",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Edited since",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 11,
+    "body": {
+     "id": "t1",
+     "title": "Edited since",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   }
+  ]
+ },
+ {
+  "name": "new tasks go at the end, and this device's order is kept",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "b",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    },
+    {
+     "id": "a",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "item/a": {
+     "rev": 5,
+     "body": {
+      "id": "a",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    },
+    "item/b": {
+     "rev": 5,
+     "body": {
+      "id": "b",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "d",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "d",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 4000
+     }
+    },
+    {
+     "type": "item",
+     "id": "c",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "c",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 3000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "b",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    },
+    {
+     "id": "a",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    },
+    {
+     "id": "c",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 3000
+    },
+    {
+     "id": "d",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 4000
+    }
+   ]
+  },
+  "sends": []
+ },
+ {
+  "name": "checklist ticks from both devices are combined",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "c1",
+     "name": "Travel",
+     "type": "me",
+     "frequency": "As needed",
+     "steps": [
+      "Passport",
+      "Charger",
+      "Tickets"
+     ],
+     "ticked": [
+      0,
+      1
+     ]
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "checklist/c1": {
+     "rev": 5,
+     "body": {
+      "id": "c1",
+      "name": "Travel",
+      "type": "me",
+      "frequency": "As needed",
+      "steps": [
+       "Passport",
+       "Charger",
+       "Tickets"
+      ],
+      "ticked": [
+       0
+      ]
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "checklist",
+     "id": "c1",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "c1",
+      "name": "Travel",
+      "type": "me",
+      "frequency": "As needed",
+      "steps": [
+       "Passport",
+       "Charger",
+       "Tickets"
+      ],
+      "ticked": [
+       2
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "checklists": [
+    {
+     "id": "c1",
+     "name": "Travel",
+     "type": "me",
+     "frequency": "As needed",
+     "steps": [
+      "Passport",
+      "Charger",
+      "Tickets"
+     ],
+     "ticked": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  "sends": [
+   {
+    "type": "checklist",
+    "id": "c1",
+    "rev": 11,
+    "body": {
+     "id": "c1",
+     "name": "Travel",
+     "type": "me",
+     "frequency": "As needed",
+     "steps": [
+      "Passport",
+      "Charger",
+      "Tickets"
+     ],
+     "ticked": [
+      1,
+      2
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "checklist steps changed elsewhere: ticks follow the new steps",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "c1",
+     "name": "Travel",
+     "type": "me",
+     "frequency": "As needed",
+     "steps": [
+      "Passport",
+      "Charger",
+      "Tickets"
+     ],
+     "ticked": [
+      0,
+      1
+     ]
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    "checklist/c1": {
+     "rev": 5,
+     "body": {
+      "id": "c1",
+      "name": "Travel",
+      "type": "me",
+      "frequency": "As needed",
+      "steps": [
+       "Passport",
+       "Charger",
+       "Tickets"
+      ],
+      "ticked": [
+       0
+      ]
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "checklist",
+     "id": "c1",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "id": "c1",
+      "name": "Travel",
+      "type": "me",
+      "frequency": "As needed",
+      "steps": [
+       "Tickets",
+       "Passport"
+      ],
+      "ticked": [
+       1
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "checklists": [
+    {
+     "id": "c1",
+     "name": "Travel",
+     "type": "me",
+     "frequency": "As needed",
+     "steps": [
+      "Tickets",
+      "Passport"
+     ],
+     "ticked": [
+      1
+     ]
+    }
+   ]
+  },
+  "sends": []
+ },
+ {
+  "name": "contexts added on both devices, and one removed",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Phone",
+    "Garden"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "settings",
+     "id": "prefs",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone",
+       "Shop"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "contexts": [
+    "Phone",
+    "Shop",
+    "Garden"
+   ]
+  },
+  "sends": [
+   {
+    "type": "settings",
+    "id": "prefs",
+    "rev": 11,
+    "body": {
+     "contexts": [
+      "Phone",
+      "Shop",
+      "Garden"
+     ],
+     "myName": "",
+     "assistantName": "Sage",
+     "switches": {},
+     "sweepPrompts": [],
+     "onboarded": false
+    }
+   }
+  ]
+ },
+ {
+  "name": "streak dates and counts are combined, not counted twice",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [
+    "2026-12-20",
+    "2026-12-27"
+   ],
+   "zeroDays": [],
+   "revived": 4,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {
+    "2026-12|accepted": 5
+   },
+   "usage": {
+    "2026-12|clarify": [
+     12,
+     120,
+     60,
+     0,
+     0
+    ]
+   },
+   "items": [],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [
+       "2026-12-20"
+      ],
+      "zeroDays": [],
+      "revived": 2,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {
+       "2026-12|accepted": 4
+      },
+      "usage": {
+       "2026-12|clarify": [
+        10,
+        100,
+        50,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "settings",
+     "id": "history",
+     "rev": 11,
+     "deleted": false,
+     "body": {
+      "reviewDates": [
+       "2026-12-20",
+       "2026-12-28"
+      ],
+      "zeroDays": [],
+      "revived": 3,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {
+       "2026-12|accepted": 6
+      },
+      "usage": {
+       "2026-12|clarify": [
+        11,
+        110,
+        55,
+        0,
+        0
+       ],
+       "2026-12|ask": [
+        1,
+        5,
+        5,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "expect": {
+   "reviewDates": [
+    "2026-12-20",
+    "2026-12-27",
+    "2026-12-28"
+   ],
+   "zeroDays": [],
+   "revived": 5,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {
+    "2026-12|accepted": 7
+   },
+   "usage": {
+    "2026-12|clarify": [
+     13,
+     130,
+     65,
+     0,
+     0
+    ],
+    "2026-12|ask": [
+     1,
+     5,
+     5,
+     0,
+     0
+    ]
+   }
+  },
+  "sends": [
+   {
+    "type": "settings",
+    "id": "history",
+    "rev": 11,
+    "body": {
+     "reviewDates": [
+      "2026-12-20",
+      "2026-12-27",
+      "2026-12-28"
+     ],
+     "zeroDays": [],
+     "revived": 5,
+     "reviewLog": [],
+     "lessons": [],
+     "aiOutcomes": {
+      "2026-12|accepted": 7
+     },
+     "usage": {
+      "2026-12|clarify": [
+       13,
+       130,
+       65,
+       0,
+       0
+      ],
+      "2026-12|ask": [
+       1,
+       5,
+       5,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "places and drafts never leave the device",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [],
+   "places": [
+    {
+     "id": "p",
+     "name": "Home",
+     "lat": 47.5,
+     "lon": -52.7,
+     "radius": 150,
+     "context": "Home"
+    }
+   ],
+   "drafts": {
+    "brain": "secret"
+   }
+  },
+  "state": {
+   "rev": 10,
+   "joined": true,
+   "base": {
+    "settings/horizons": {
+     "rev": 5,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    },
+    "settings/prefs": {
+     "rev": 5,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    "settings/history": {
+     "rev": 5,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    }
+   }
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": []
+  },
+  "expect": {
+   "places": [
+    {
+     "id": "p",
+     "name": "Home",
+     "lat": 47.5,
+     "lon": -52.7,
+     "radius": 150,
+     "context": "Home"
+    }
+   ],
+   "drafts": {
+    "brain": "secret"
+   }
+  },
+  "sends": []
+ },
+ {
+  "name": "first sync into an empty account: everything here is sent",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "Jo",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "mine",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 0,
+   "joined": false,
+   "base": {}
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": []
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "checklists": [
+    {
+     "id": "mine",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "myName": "Jo"
+  },
+  "sends": [
+   {
+    "type": "checklist",
+    "id": "mine",
+    "rev": 0,
+    "body": {
+     "id": "mine",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   },
+   {
+    "type": "item",
+    "id": "t1",
+    "rev": 0,
+    "body": {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   },
+   {
+    "type": "settings",
+    "id": "history",
+    "rev": 0,
+    "body": {
+     "reviewDates": [],
+     "zeroDays": [],
+     "revived": 0,
+     "reviewLog": [],
+     "lessons": [],
+     "aiOutcomes": {},
+     "usage": {}
+    }
+   },
+   {
+    "type": "settings",
+    "id": "horizons",
+    "rev": 0,
+    "body": {
+     "purpose": "",
+     "vision": "",
+     "areas": [],
+     "goals": []
+    }
+   },
+   {
+    "type": "settings",
+    "id": "prefs",
+    "rev": 0,
+    "body": {
+     "contexts": [
+      "Home",
+      "Phone"
+     ],
+     "myName": "Jo",
+     "assistantName": "Sage",
+     "switches": {},
+     "sweepPrompts": [],
+     "onboarded": false
+    }
+   }
+  ]
+ },
+ {
+  "name": "a new device joins: the account's settings win over untouched defaults, and Start of day isn't doubled",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "web",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 0,
+   "joined": false,
+   "base": {}
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 1,
+     "deleted": false,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    },
+    {
+     "type": "checklist",
+     "id": "phone",
+     "rev": 2,
+     "deleted": false,
+     "body": {
+      "id": "phone",
+      "name": "Start of day",
+      "type": "me",
+      "frequency": "Daily",
+      "steps": [
+       "Check email",
+       "Empty in-basket"
+      ],
+      "ticked": []
+     }
+    },
+    {
+     "type": "settings",
+     "id": "prefs",
+     "rev": 3,
+     "deleted": false,
+     "body": {
+      "contexts": [
+       "Phone",
+       "Boat"
+      ],
+      "myName": "Jo",
+      "assistantName": "Nova",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": true
+     }
+    },
+    {
+     "type": "settings",
+     "id": "history",
+     "rev": 4,
+     "deleted": false,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [
+       "2026-12-01"
+      ],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {}
+     }
+    },
+    {
+     "type": "settings",
+     "id": "horizons",
+     "rev": 5,
+     "deleted": false,
+     "body": {
+      "purpose": "Be useful",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "checklists": [
+    {
+     "id": "phone",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "contexts": [
+    "Phone",
+    "Boat"
+   ],
+   "myName": "Jo",
+   "assistantName": "Nova",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": true,
+   "zeroDays": [
+    "2026-12-01"
+   ],
+   "horizons": {
+    "purpose": "Be useful",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   }
+  },
+  "sends": []
+ },
+ {
+  "name": "a device with an imported copy joins: the account's task wins, its own extras are kept, counts aren't doubled",
+  "defaults": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {},
+   "items": [],
+   "projects": [],
+   "checklists": [
+    {
+     "id": "fresh",
+     "name": "Start of day",
+     "type": "me",
+     "frequency": "Daily",
+     "steps": [
+      "Check email",
+      "Empty in-basket"
+     ],
+     "ticked": []
+    }
+   ],
+   "places": [],
+   "drafts": {}
+  },
+  "doc": {
+   "version": 3,
+   "horizons": {
+    "purpose": "",
+    "vision": "",
+    "areas": [],
+    "goals": []
+   },
+   "contexts": [
+    "Home",
+    "Phone"
+   ],
+   "myName": "",
+   "assistantName": "Sage",
+   "switches": {},
+   "sweepPrompts": [],
+   "onboarded": false,
+   "reviewDates": [],
+   "zeroDays": [],
+   "revived": 0,
+   "reviewLog": [],
+   "lessons": [],
+   "aiOutcomes": {},
+   "usage": {
+    "2026-12|ask": [
+     5,
+     50,
+     50,
+     0,
+     0
+    ]
+   },
+   "items": [
+    {
+     "id": "t1",
+     "title": "Old wording",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    },
+    {
+     "id": "t2",
+     "title": "Only here",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "projects": [],
+   "checklists": [],
+   "places": [],
+   "drafts": {}
+  },
+  "state": {
+   "rev": 0,
+   "joined": false,
+   "base": {}
+  },
+  "sent": [],
+  "reply": {
+   "rev": 11,
+   "accepted": [],
+   "records": [
+    {
+     "type": "item",
+     "id": "t1",
+     "rev": 1,
+     "deleted": false,
+     "body": {
+      "id": "t1",
+      "title": "Call the plumber",
+      "notes": "",
+      "kind": "NEXT",
+      "context": "Phone",
+      "createdAt": 1000
+     }
+    },
+    {
+     "type": "settings",
+     "id": "history",
+     "rev": 2,
+     "deleted": false,
+     "body": {
+      "reviewDates": [],
+      "zeroDays": [],
+      "revived": 0,
+      "reviewLog": [],
+      "lessons": [],
+      "aiOutcomes": {},
+      "usage": {
+       "2026-12|ask": [
+        6,
+        60,
+        60,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "type": "settings",
+     "id": "prefs",
+     "rev": 3,
+     "deleted": false,
+     "body": {
+      "contexts": [
+       "Home",
+       "Phone"
+      ],
+      "myName": "",
+      "assistantName": "Sage",
+      "switches": {},
+      "sweepPrompts": [],
+      "onboarded": false
+     }
+    },
+    {
+     "type": "settings",
+     "id": "horizons",
+     "rev": 4,
+     "deleted": false,
+     "body": {
+      "purpose": "",
+      "vision": "",
+      "areas": [],
+      "goals": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "items": [
+    {
+     "id": "t1",
+     "title": "Call the plumber",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    },
+    {
+     "id": "t2",
+     "title": "Only here",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   ],
+   "usage": {
+    "2026-12|ask": [
+     6,
+     60,
+     60,
+     0,
+     0
+    ]
+   }
+  },
+  "sends": [
+   {
+    "type": "item",
+    "id": "t2",
+    "rev": 0,
+    "body": {
+     "id": "t2",
+     "title": "Only here",
+     "notes": "",
+     "kind": "NEXT",
+     "context": "Phone",
+     "createdAt": 1000
+    }
+   }
+  ]
+ }
+]
