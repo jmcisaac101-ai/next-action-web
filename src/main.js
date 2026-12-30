@@ -4,10 +4,13 @@ import { S, init } from "./store.js";
 import { start, open, render } from "./ui.js";
 import "./screens.js";
 import { wireFileInputs } from "./pages.js";
+import { initSync } from "./sync.js";
 
 init();
 wireFileInputs();
 start();
+
+initSync();
 
 // First time with an empty app: a short guided setup starting with the GTD workflow map.
 if (!S.data.onboarded && S.data.items.length === 0 && S.data.projects.length === 0) open({ type: "setup" });

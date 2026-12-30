@@ -3,6 +3,7 @@ import * as M from "./model.js";
 import { Ai } from "./ai.js";
 
 const DATA_KEY = "nextaction.gtd.json";
+const SYNC_KEY = "nextaction.sync.state";
 const KEY_KEY = "nextaction.apiKey";
 const MAP_OFFER_KEY = "nextaction.mindmap.answeredAt";
 
@@ -17,6 +18,8 @@ export const S = {
   doneToday: 0,
   nudgeDismissed: false,
   loadError: null,
+  /** When syncing: whose account these lists belong to and what was there at the last sync, { userId, state }. */
+  sync: null,
 };
 
 let listeners = [];
@@ -34,14 +37,23 @@ export function init() {
     S.data = M.emptyData();
     S.loadError = "Your saved lists couldn't be read. A copy was kept; import a backup in More > Settings.";
   }
+  try { S.sync = S.loadError ? null : JSON.parse(localStorage.getItem(SYNC_KEY) ?? "null"); } catch {}
   S.data = M.surfaceTickler(S.data);
   save();
   try { navigator.storage?.persist?.(); } catch {}
 }
 
+const saveListeners = [];
+/** Called after each change made on this device. */
+export const onSave = (f) => saveListeners.push(f);
+
 function save() {
-  try { localStorage.setItem(DATA_KEY, JSON.stringify(M.dataToJson(S.data))); }
-  catch { S.notice = ["Couldn't save on this device: storage is full. Export a backup in More > Settings.", false]; }
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify(M.dataToJson(S.data)));
+    // Always saved right after the lists they belong to. Older lists beside a newer sync state would look like deletions,
+    // for example with the app open in two tabs.
+    if (S.sync) localStorage.setItem(SYNC_KEY, JSON.stringify(S.sync)); else localStorage.removeItem(SYNC_KEY);
+  } catch { S.notice = ["Couldn't save on this device: storage is full. Export a backup in More > Settings.", false]; }
 }
 
 export function update(change) {
@@ -63,6 +75,15 @@ export function update(change) {
   S.data = after;
   save();
   changed();
+  saveListeners.forEach((f) => f());
+}
+
+/** Puts in lists that came from syncing. Skips `update`, so streaks and celebrations aren't counted again here. */
+export function replaceData(data, sync) {
+  S.data = data;
+  S.sync = sync;
+  save();
+  changed();
 }
 
 export function setApiKey(k) {
@@ -72,7 +93,19 @@ export function setApiKey(k) {
 }
 
 export const exportJson = () => JSON.stringify(M.dataToJson(S.data), null, 2);
-export function importJson(text) { const d = M.dataFromJson(JSON.parse(text)); update(() => d); }
+/** Replaces everything with a backup. When syncing, that would delete lists on every device, so it only adds what's missing. */
+export function importJson(text) {
+  const d = M.dataFromJson(JSON.parse(text));
+  if (!S.sync) { update(() => d); return "Imported."; }
+  let added = 0;
+  const missing = (mine, theirs) => {
+    const have = new Set(mine.map((x) => x.id)), extra = theirs.filter((x) => !have.has(x.id));
+    added += extra.length;
+    return [...mine, ...extra];
+  };
+  update((x) => ({ ...x, items: missing(x.items, d.items), projects: missing(x.projects, d.projects), checklists: missing(x.checklists, d.checklists) }));
+  return `Added ${added} thing(s) that weren't here. Nothing already in the app was changed.`;
+}
 
 // ---------- mind map offer cadence (every 14 days) ----------
 
