@@ -2,6 +2,7 @@
 import * as M from "./model.js";
 import { S } from "./store.js";
 import * as R from "./store.js";
+import { sync, signIn, signOut, answerOwner, beforeCopy, run as syncNow } from "./sync.js";
 import { looksSensitive } from "./ai.js";
 import * as A from "./ai.js";
 import { randomQuote } from "./quotes.js";
@@ -642,10 +643,25 @@ function playSample() {
   speaker.say(`Hi, I'm ${name}. Your inbox has three things in it. Want to go through them together?`);
 }
 
+function accountHtml(pg) {
+  if (!sync.mode) return "";
+  let h = `<h4>Account${sync.mode === "test" ? " (test)" : ""}</h4>`;
+  if (sync.ask) return h + note("The lists on this device belong to a different account. What should happen to them?") +
+    `<div class="rowb">${btn("Add them to this account", "syncCombine", {}, "outline")}${btn("Use only this account's lists", "syncReplace", {}, "outline")}${btn("Cancel", "syncSignOut")}</div>`;
+  if (!sync.session) return h + note("Sign in to keep the same lists on your phone and the web. You don't need an account to use the app. Whoever runs this app's database can see synced lists.") +
+    btn("Sign in with Google", "syncSignIn", {}, "filled") + err(sync.error);
+  const when = sync.lastSync ? `Last synced at ${new Date(sync.lastSync).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.` : "";
+  h += note(`Signed in as ${sync.session.email}. ${sync.busy ? "Syncing..." : when}`) + note("Your Claude key, places and unsorted dictation stay on this device.");
+  if (pg.leaving) return h + note("Keep your lists on this device after signing out?") +
+    `<div class="rowb">${btn("Keep them here", "syncSignOut", {}, "outline")}${btn("Remove them from here", "syncSignOutRemove", {}, "outline")}${btn("Cancel", "syncStay")}</div>`;
+  return h + `<div class="rowb">${btn("Sync now", "syncNow", { disabled: sync.busy }, "filled")}${btn("Sign out", "syncLeave")}</div>` + err(sync.error) +
+    (beforeCopy() ? btn("Download the lists from before syncing", "syncBefore") : "");
+}
+
 function settings(pg) {
   const d = S.data;
   if (pg.key === undefined) Object.assign(pg, { key: S.apiKey, contexts: d.contexts.join(", "), myName: d.myName });
-  let h = `<div class="pad"><h4>AI</h4>` +
+  let h = `<div class="pad">` + accountHtml(pg) + `<h4>AI</h4>` +
     note("Paste a Claude API key from console.anthropic.com. It stays on this device. AI suggestions send the item you're clarifying to Claude.") +
     field("Claude API key", "key", pg.key, { type: "password" }) +
     `<div class="rowb">${btn(pg.keySaved ? "Saved" : "Save key", "saveKey", {}, "filled")}${btn("Remove", "removeKey")}</div>`;
@@ -680,7 +696,7 @@ function settings(pg) {
   const kb = Math.floor(R.exportJson().length / 1024) + 1;
   h += `<h4>Backup</h4>` + note(`Your lists are saved on this device (${kb} KB). Export a copy now and then, for example to Google Drive or iCloud Drive. The file works with the Android app too.`) +
     `<div class="rowb">${btn("Export", "exportData", {}, "outline")}${btn("Import", "importData", {}, "outline")}</div>` +
-    note("Import replaces everything in the app with the file's contents.") + err(pg.backupError) + (pg.backupOk ? `<p class="ok">${esc(pg.backupOk)}</p>` : "");
+    note(S.sync ? "Import adds anything in the file that's missing here. It doesn't replace your synced lists." : "Import replaces everything in the app with the file's contents.") + err(pg.backupError) + (pg.backupOk ? `<p class="ok">${esc(pg.backupOk)}</p>` : "");
   return h + `</div>`;
 }
 
@@ -716,6 +732,15 @@ function aiRatesNote() {
 }
 
 actions({
+  syncSignIn: () => signIn(),
+  syncNow: () => syncNow(),
+  syncLeave: () => { cur().leaving = true; },
+  syncStay: () => { cur().leaving = false; },
+  syncSignOut: () => { cur().leaving = false; signOut(false); },
+  syncSignOutRemove: () => { cur().leaving = false; signOut(true); },
+  syncCombine: () => answerOwner(true),
+  syncReplace: () => answerOwner(false),
+  syncBefore: async () => { await saveFile("gtd-before-syncing.json", beforeCopy()); },
   saveKey: () => { const pg = cur(); R.setApiKey(pg.key); pg.keySaved = true; setTimeout(() => { pg.keySaved = false; render(); }, 1500); },
   removeKey: () => { cur().key = ""; R.setApiKey(""); },
   setAssistant: (el) => R.update((d) => ({ ...d, assistantName: el.dataset.val })),
@@ -1235,7 +1260,7 @@ export function wireFileInputs() {
     e.target.value = "";
     if (!file) return;
     const pg = cur();
-    try { R.importJson(await file.text()); if (pg) { pg.backupOk = "Imported."; pg.backupError = null; pg.key = undefined; } }
+    try { const done = R.importJson(await file.text()); if (pg) { pg.backupOk = done; pg.backupError = null; pg.key = undefined; } }
     catch { if (pg) { pg.backupError = "That file couldn't be read."; pg.backupOk = null; } }
     render();
   });

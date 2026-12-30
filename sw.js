@@ -11,6 +11,8 @@ const FILES = [
   "src/main.js",
   "src/model.js",
   "src/store.js",
+  "src/sync.js",
+  "src/sync-core.js",
   "src/ui.js",
   "src/screens.js",
   "src/pages.js",
