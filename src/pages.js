@@ -648,7 +648,7 @@ function accountHtml(pg) {
   let h = `<h4>Account${sync.mode === "test" ? " (test)" : ""}</h4>`;
   if (sync.ask) return h + note("The lists on this device belong to a different account. What should happen to them?") +
     `<div class="rowb">${btn("Add them to this account", "syncCombine", {}, "outline")}${btn("Use only this account's lists", "syncReplace", {}, "outline")}${btn("Cancel", "syncSignOut")}</div>`;
-  if (!sync.session) return h + note("Sign in to keep the same lists on your phone and the web. You don't need an account to use the app. Whoever runs this app's database can see synced lists.") +
+  if (!sync.session) return h + note("Sign in to keep the same lists on your phone and the web. It's optional: without it, your lists stay in this browser. The person who runs this app is able to open synced lists.") +
     btn("Sign in with Google", "syncSignIn", {}, "filled") + err(sync.error);
   const when = sync.lastSync ? `Last synced at ${new Date(sync.lastSync).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.` : "";
   h += note(`Signed in as ${sync.session.email}. ${sync.busy ? "Syncing..." : when}`) + note("Your Claude key, places and unsorted dictation stay on this device.");
