@@ -33,6 +33,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  // The welcome page has big files (videos, the Android app), so leave it to the browser.
+  if (url.pathname.startsWith(new URL("welcome/", self.registration.scope).pathname)) return;
   e.respondWith(
     fetch(e.request).then((r) => {
       const copy = r.clone();
