@@ -17,6 +17,9 @@ const BEFORE_KEY = "nextaction.sync.before";
 const PUSH_DELAY = 3000;
 const BATCH = 500;
 
+/** Syncing goes to the live project unless this browser was opened with ?sync=test or ?sync=off. ?sync=live goes back. */
+const savedMode = () => { const m = read(MODE_KEY); return m === "off" ? null : PROJECTS[m] ? m : "live"; };
+
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) ?? "null"); } catch { return null; } };
 const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
@@ -159,16 +162,16 @@ export async function run() {
 let timer = null;
 function soon() { clearTimeout(timer); timer = setTimeout(run, PUSH_DELAY); }
 
-/** Starts syncing if it's turned on. Until it is ready for everyone, it's turned on per device with ?sync=test, live or off. */
+/** Starts syncing. Nothing is sent anywhere until someone signs in. */
 export async function initSync() {
   const q = new URLSearchParams(location.search);
   const asked = q.get("sync");
-  if (asked === "off") write(MODE_KEY, null);
-  else if (PROJECTS[asked]) {
-    if (read(MODE_KEY) !== asked) { write(SESSION_KEY, null); if (S.sync) R.replaceData(S.data, null); }
+  if (asked === "off" || PROJECTS[asked]) {
+    // The two projects have separate accounts, so changing between them signs out.
+    if (savedMode() !== (asked === "off" ? null : asked)) { write(SESSION_KEY, null); if (S.sync) R.replaceData(S.data, null); }
     write(MODE_KEY, asked);
   }
-  sync.mode = PROJECTS[read(MODE_KEY)] ? read(MODE_KEY) : null;
+  sync.mode = savedMode();
   const code = q.get("code"), problem = q.get("error_description");
   if (asked || code || problem) history.replaceState(history.state, "", location.pathname);
   if (!sync.mode) return;
