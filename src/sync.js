@@ -4,6 +4,7 @@ import * as M from "./model.js";
 import * as R from "./store.js";
 import { S } from "./store.js";
 import * as Y from "./sync-core.js";
+import { freshData, keepMode } from "./modes.js";
 
 // Publishable keys are meant to be public: the database only shows each signed-in person their own rows.
 const PROJECTS = {
@@ -90,6 +91,9 @@ async function token(force = false) {
   return sync.session.access;
 }
 
+/** No lists, in the mode this device was in. */
+const emptied = () => keepMode({ ...M.emptyData(), onboarded: true }, S.data);
+
 /** Signs out here. The lists stay unless `remove` is set; then only the copy in the account is left. */
 export async function signOut(remove) {
   if (remove) {
@@ -103,7 +107,7 @@ export async function signOut(remove) {
   const access = sync.session?.access;
   sync.session = null; sync.error = null; sync.ask = false;
   write(SESSION_KEY, null);
-  if (remove) { write(BEFORE_KEY, null); R.replaceData(M.emptyData(), null); }
+  if (remove) { write(BEFORE_KEY, null); R.replaceData(emptied(), null); }
   R.changed();
   if (access) call("/auth/v1/logout?scope=local", {}, access).catch(() => {});
 }
@@ -112,7 +116,7 @@ export async function signOut(remove) {
 export function answerOwner(combine) {
   if (!keepBefore()) { sync.error = NO_ROOM; R.changed(); return; }
   sync.ask = false;
-  R.replaceData(combine ? S.data : M.emptyData(), { userId: sync.session.userId, state: Y.emptyState() });
+  R.replaceData(combine ? S.data : emptied(), { userId: sync.session.userId, state: Y.emptyState() });
   run();
 }
 
@@ -145,8 +149,8 @@ export async function run() {
       catch (e) { if (e.status !== 401) throw e; reply = await call("/rest/v1/rpc/sync_records", body, await token(true)); }
       if (!sync.session || !S.sync) return;
       // The lists may have changed while waiting, so the reply is merged into what is here now.
-      const out = Y.apply(M.dataToJson(S.data), S.sync.state, sent, reply, M.dataToJson(M.emptyData()));
-      R.replaceData(M.surfaceTickler(M.dataFromJson(out.doc)), { ...S.sync, state: out.state });
+      const out = Y.apply(M.dataToJson(S.data), S.sync.state, sent, reply, M.dataToJson(freshData()));
+      R.replaceData(M.surfaceTickler(keepMode(M.dataFromJson(out.doc), S.data)), { ...S.sync, state: out.state });
       if (!Y.diff(M.dataToJson(S.data), out.state).length) break;
     }
     sync.lastSync = Date.now();

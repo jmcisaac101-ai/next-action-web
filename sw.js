@@ -1,5 +1,5 @@
 // Keeps the app working offline. Fetches fresh copies when online so a published update appears right away.
-const CACHE = "nextaction-v1.6.0";
+const CACHE = "nextaction-v2.0.0";
 const FILES = [
   "./",
   "index.html",
@@ -16,6 +16,12 @@ const FILES = [
   "src/ui.js",
   "src/screens.js",
   "src/pages.js",
+  "src/words.js",
+  "src/modes.js",
+  "src/first-step.js",
+  "src/logs.js",
+  "src/sort.js",
+  "src/beginner.js",
   "src/ai.js",
   "src/device.js",
   "src/quotes.js",

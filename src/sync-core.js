@@ -8,6 +8,8 @@
 //
 // "joined" is false until the first reply. The first request must send no changes, so the account's lists arrive first.
 
+import { isLog, mergeLogNotes } from "./logs.js";
+
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const list = (v) => (Array.isArray(v) ? v : []);
 const obj = (v) => (isObj(v) ? v : {});
@@ -17,7 +19,7 @@ export const emptyState = () => ({ rev: 0, joined: false, base: {} });
 /** Fields each record can have. A field on the server that isn't listed here came from a newer version, and is left alone. */
 export const KNOWN = {
   item: ["id", "title", "notes", "kind", "context", "projectId", "person", "date", "energy", "minutes", "createdAt", "doneAt",
-    "proposed", "reason", "source", "proposedProject", "proposedOutcome", "confidence", "original", "checkedAt", "whenWhere", "today", "captured"],
+    "proposed", "reason", "source", "proposedProject", "proposedOutcome", "confidence", "original", "checkedAt", "whenWhere", "today", "captured", "oneStep"],
   project: ["id", "title", "outcome", "horizon", "supportNotes", "done", "someday", "docs", "createdAt", "snoozedAt"],
   checklist: ["id", "name", "type", "frequency", "steps", "ticked"],
   settings: ["purpose", "vision", "areas", "goals", "contexts", "myName", "assistantName", "switches", "sweepPrompts", "onboarded",
@@ -174,6 +176,8 @@ export function mergeBody(type, mine, base, theirs, first = false) {
     // Filed in two different places: take the whole move from one side, so a date never lands on the wrong kind of task.
     if (!same(mine.kind, b.kind) && !same(theirs.kind, b.kind) && !same(mine.kind, theirs.kind)) take(first ? theirs : mine, ["kind", "date", "doneAt"]);
     if (out.kind !== "DONE") delete out.doneAt;
+    // A log that changed in both places keeps every entry from both.
+    if (isLog(mine) && isLog(theirs)) out.notes = first ? mergeLogNotes(theirs.notes, b.notes, mine.notes, out.source) : mergeLogNotes(mine.notes, b.notes, theirs.notes, out.source);
   }
   if (type === "checklist") {
     // Ticks are step numbers, so they only make sense with the steps they were made on.
@@ -241,6 +245,9 @@ export function apply(doc, state, sent, reply, defaults, known = KNOWN) {
       local[key] = withUnknown(key, mine, theirs, known);
     } else if (r.type === "settings") {
       local[key] = mergeBody(r.type, mine, fresh[key], theirs, true);
+    } else if (r.type === "item" && isLog(mine) && isLog(theirs)) {
+      // A log is only ever added to, so joining an account keeps the entries from both.
+      local[key] = mergeBody(r.type, mine, null, theirs, true);
     } else {
       local[key] = theirs;
     }
