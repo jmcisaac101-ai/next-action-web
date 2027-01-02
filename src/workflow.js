@@ -3,6 +3,7 @@
 import * as M from "./model.js";
 import { S } from "./store.js";
 import { esc } from "./ui.js";
+import { w, say } from "./words.js";
 
 export const WORKFLOW_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="display:block;margin:0 auto">
   <path fill="currentColor" d="M8 2h8v6H8zM2 16h8v6H2zM14 16h8v6h-8z"/>
@@ -24,7 +25,7 @@ export function workflowSpot(tab) {
 function phaseHeader(...idxs) {
   const first = PHASES[idxs[0]];
   const nums = idxs.map((i) => `<span class="wf-num" style="--c:${PHASES[i].color}">${i + 1}</span>`).join("");
-  const names = idxs.map((i) => PHASES[i].name.toUpperCase()).join(" & ");
+  const names = idxs.map((i) => w(PHASES[i].name).toUpperCase()).join(" & ");
   const blurbs = idxs.map((i) => PHASES[i].blurb[0].toLowerCase() + PHASES[i].blurb.slice(1)).join(", then ");
   const sentence = blurbs[0].toUpperCase() + blurbs.slice(1) + ".";
   return `<div class="wf-phead"><div class="wf-prow">${nums}<b style="color:${first.color}">${esc(names)}</b></div><small>${esc(sentence)}</small></div>`;
@@ -35,7 +36,7 @@ function mapTile(title, blurb, color, icon, { small = false, count = null, here 
   const cls = ["wf-tile", small ? "small" : "", here ? "here" : "", dashed ? "dashed" : "", to ? "tap" : ""].filter(Boolean).join(" ");
   return `<div class="${cls}" style="--c:${color}" ${tap}>
     ${here ? `<span class="wf-here">YOU ARE HERE</span>` : ""}
-    <div class="wf-thead"><span class="wf-ic">${icon}</span><b class="wf-tt">${esc(title)}</b>${count != null ? `<b class="wf-cnt">${count}</b>` : ""}</div>
+    <div class="wf-thead"><span class="wf-ic">${icon}</span><b class="wf-tt">${esc(w(title))}</b>${count != null ? `<b class="wf-cnt">${count}</b>` : ""}</div>
     <div class="wf-blurb">${esc(blurb)}</div>
     ${note ? `<div class="wf-tnote">${esc(note)}</div>` : ""}
   </div>`;
@@ -78,7 +79,7 @@ function horizonsStack(clickable) {
   ];
   const tap = clickable ? `data-act="wfGo" data-to="Horizons"` : "";
   return `<div class="wf-horizons ${clickable ? "tap" : ""}" style="--c:${c}" ${tap}>
-    <div class="wf-thead"><span class="wf-ic">★</span><b class="wf-tt">Horizons</b></div>
+    <div class="wf-thead"><span class="wf-ic">★</span><b class="wf-tt">${w("Horizons")}</b></div>
     <div class="wf-blurb" style="margin-bottom:8px">Review from the ground up. The higher the view, the less often it needs a look.</div>
     ${levels.map(([name, what, when], i) => `<div class="wf-hlevel" style="--a:${7 + i * 5}%">
       <div><b>${esc(name)}</b><small>${esc(what)}</small></div><span>${esc(when)}</span>
@@ -94,9 +95,9 @@ function choiceFunnel() {
     ["Energy", "What do I have the energy for right now?", 80],
     ["Priority", "Of what's left, what matters most?", 70],
   ];
-  return `<div class="wf-funnel">` + steps.map(([name, q, w], i) =>
+  return `<div class="wf-funnel">` + steps.map(([name, q, wide], i) =>
     `${i > 0 ? `<div class="wf-fstem"></div>` : ""}
-     <div class="wf-fstep" style="--c:${c};--a:${9 + i * 6}%;width:${w}%"><b>${i + 1}. ${esc(name)}</b><small>${esc(q)}</small></div>`
+     <div class="wf-fstep" style="--c:${c};--a:${9 + i * 6}%;width:${wide}%"><b>${i + 1}. ${esc(w(name))}</b><small>${esc(q)}</small></div>`
   ).join("") + `</div>`;
 }
 
@@ -106,7 +107,7 @@ export function renderWorkflowMap(d, here = null, clickable = true) {
   const go = (k) => (clickable ? k : null);
 
   const pills = `<div class="wf-pills">` + PHASES.map((p, i) =>
-    `<span class="wf-pill" style="--c:${p.color}"><span class="wf-num small" style="--c:${p.color}">${i + 1}</span><b>${esc(p.name)}</b></span>`
+    `<span class="wf-pill" style="--c:${p.color}"><span class="wf-num small" style="--c:${p.color}">${i + 1}</span><b>${esc(w(p.name))}</b></span>`
   ).join("") + `</div>`;
 
   return `<div class="wf-map">
@@ -120,7 +121,7 @@ export function renderWorkflowMap(d, here = null, clickable = true) {
 
     ${phaseHeader(1, 2)}
     ${ladderRow("What is it?", "Is it actionable?", "No",
-      mapTile("Trash", "Not needed. Let it go.", C.TRASH, "🗑", { small: true }) +
+      mapTile(say("Trash", "Delete"), "Delete it, and let it go.", C.TRASH, "🗑", { small: true }) +
       mapTile("Someday/Maybe", "Not now. Park it for later.", C.SOMEDAY, "♡", {
         small: true, count: count("SOMEDAY") + d.projects.filter((p) => p.someday && !p.done).length, to: go("Someday/Maybe"),
       }) +
@@ -134,7 +135,7 @@ export function renderWorkflowMap(d, here = null, clickable = true) {
       }))}
     ${arrowDown("No", true)}
     ${ladderRow(null, "More than one step?", "Yes",
-      mapTile("Projects", "Name the outcome you want. Then pick its first next action.", M.PROJECT_COLOR, M.PROJECT_ICON, {
+      mapTile("Projects", "Name the outcome you want. Then pick its next action.", M.PROJECT_COLOR, M.PROJECT_ICON, {
         small: true, count: M.activeProjects(d).length, here: here === "projects", to: go("projects"),
       }))}
 
@@ -157,7 +158,7 @@ export function renderWorkflowMap(d, here = null, clickable = true) {
         })}
       </div>
       <div class="wf-scol">
-        ${mapTile("Next actions", "As soon as you can, by context", C.NEXT, "▶", {
+        ${mapTile("Next actions", say("As soon as you can, by context", "As soon as you can, by place or tool"), C.NEXT, "▶", {
           small: true, count: count("NEXT"), to: go("now"),
         })}
         ${mapTile("Calendar", "Only if it must happen on a set day", C.CALENDAR, "📅", {
@@ -183,7 +184,7 @@ export function renderWorkflowMap(d, here = null, clickable = true) {
     ${phaseHeader(4)}
     ${choiceFunnel()}
     ${arrowDown()}
-    ${mapTile("Now", "Your next actions, with a filter for each of these. Narrow it down, pick one and do it.", PHASES[4].color, "▶", {
+    ${mapTile("Do next", "Your next actions, with a filter for each of these. Narrow it down, pick one and do it.", PHASES[4].color, "▶", {
       here: here === "now", to: go("now"),
     })}
 

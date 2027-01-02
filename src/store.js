@@ -1,6 +1,10 @@
 // Holds the data in memory and saves it on this device, like Repo.kt on Android.
 import * as M from "./model.js";
 import { Ai } from "./ai.js";
+import { freshData, withModeChosen, keepMode } from "./modes.js";
+import { useTerms, plural } from "./words.js";
+import { startWith } from "./first-step.js";
+import * as L from "./logs.js";
 
 const DATA_KEY = "nextaction.gtd.json";
 const SYNC_KEY = "nextaction.sync.state";
@@ -8,10 +12,12 @@ const KEY_KEY = "nextaction.apiKey";
 const MAP_OFFER_KEY = "nextaction.mindmap.answeredAt";
 
 export const S = {
-  data: M.emptyData(),
+  data: freshData(),
   apiKey: "",
   celebrate: null,
-  /** Names of AI jobs running in the background, and the last finished job's [message, ok]. */
+  /** The last thing done that one tap can take back, { text, run }. */
+  undo: null,
+  /** Names of AI jobs running in the background, and the last finished job's [message, ok, undo]. */
   working: [],
   notice: null,
   nowOpens: 0,
@@ -22,6 +28,8 @@ export const S = {
   sync: null,
 };
 
+useTerms(() => M.on(S.data, "gtd"));
+
 let listeners = [];
 export const subscribe = (f) => listeners.push(f);
 export const changed = () => listeners.forEach((f) => f());
@@ -30,11 +38,11 @@ export function init() {
   try { S.apiKey = localStorage.getItem(KEY_KEY) ?? ""; } catch {}
   try {
     const raw = localStorage.getItem(DATA_KEY);
-    S.data = raw ? M.dataFromJson(JSON.parse(raw)) : M.emptyData();
+    S.data = raw ? withModeChosen(M.dataFromJson(JSON.parse(raw))) : freshData();
   } catch {
     // Keep a copy of unreadable data rather than overwrite it.
     try { localStorage.setItem(DATA_KEY + ".unreadable-" + Date.now(), localStorage.getItem(DATA_KEY) ?? ""); } catch {}
-    S.data = M.emptyData();
+    S.data = freshData();
     S.loadError = "Your saved lists couldn't be read. A copy was kept; import a backup in More > Settings.";
   }
   try { S.sync = S.loadError ? null : JSON.parse(localStorage.getItem(SYNC_KEY) ?? "null"); } catch {}
@@ -95,7 +103,7 @@ export function setApiKey(k) {
 export const exportJson = () => JSON.stringify(M.dataToJson(S.data), null, 2);
 /** Replaces everything with a backup. When syncing, that would delete lists on every device, so it only adds what's missing. */
 export function importJson(text) {
-  const d = M.dataFromJson(JSON.parse(text));
+  const d = keepMode(M.dataFromJson(JSON.parse(text)), S.data);
   if (!S.sync) { update(() => d); return "Imported."; }
   let added = 0;
   const missing = (mine, theirs) => {
@@ -104,7 +112,7 @@ export function importJson(text) {
     return [...mine, ...extra];
   };
   update((x) => ({ ...x, items: missing(x.items, d.items), projects: missing(x.projects, d.projects), checklists: missing(x.checklists, d.checklists) }));
-  return `Added ${added} thing(s) that weren't here. Nothing already in the app was changed.`;
+  return `Added ${plural(added, "thing")} that ${added === 1 ? "wasn't" : "weren't"} here. Nothing already in the app was changed.`;
 }
 
 // ---------- mind map offer cadence (every 14 days) ----------
@@ -124,7 +132,93 @@ export function markMapOfferAnswered() {
 export function capture(text) {
   const lines = text.split("\n").map((l) => l.trim().replace(/^- /, "").trim()).filter(Boolean);
   if (!lines.length) return;
-  update((d) => ({ ...d, items: [...d.items, ...lines.map((t) => M.makeItem({ title: t }))] }));
+  const added = lines.map((t) => M.makeItem({ title: t }));
+  update((d) => ({ ...d, items: [...d.items, ...added] }));
+  // More than a few lines is a brain dump, not something just measured.
+  if (added.length <= 5) added.forEach((item) => readWeighIn(item, () => readLogEntry(item)));
+}
+
+// ---------- undo ----------
+
+/** Makes a change that one tap can take back: everything it touched goes back to how it was. */
+export function undoable(text, change) {
+  const was = S.data;
+  change();
+  const now = S.data;
+  S.undo = { text, run: () => update((d) => ({ ...d, items: putBack(d.items, was.items, now.items), projects: putBack(d.projects, was.projects, now.projects) })) };
+  changed();
+}
+function putBack(list, was, now) {
+  const before = new Map(was.map((x) => [x.id, x])), after = new Map(now.map((x) => [x.id, x]));
+  const touched = new Set([...before.keys(), ...after.keys()].filter((id) => before.get(id) !== after.get(id)));
+  const out = list.filter((x) => !touched.has(x.id) || before.has(x.id)).map((x) => (touched.has(x.id) ? before.get(x.id) : x));
+  const here = new Set(out.map((x) => x.id));
+  was.forEach((x, i) => { if (touched.has(x.id) && !here.has(x.id)) out.splice(Math.min(i, out.length), 0, x); });
+  return out;
+}
+
+// ---------- logs: weigh-ins and other progress, straight from a capture ----------
+
+/** Moves a capture out of the inbox into a log, if it's still there. Returns what to say and how to take it back. */
+export function moveToLog(item, add, said) {
+  const was = S.data;
+  if (!M.inbox(was).some((i) => i.id === item.id)) return "";
+  update((d) => L.movedToLog(d, item, add));
+  const now = S.data;
+  return [said(now), () => update((d) => L.undoMove(d, item, was, now))];
+}
+
+/** When a capture might be a weigh-in in your own words, the AI reads it. Anything else stays in the inbox, and then [otherwise] runs. */
+function readWeighIn(item, otherwise) {
+  const text = item.notes.trim() || item.title;
+  if (!S.apiKey || !L.maybeAboutWeight(S.data, text)) return otherwise();
+  runBackground("Checking for your weight", async () => {
+    let r;
+    try { r = L.parseReading(await ai().readWeighIn(L.weighInBrief(S.data, text))); }
+    catch (e) { return `It's in your inbox. ${S.data.assistantName} couldn't check whether it's your weight: ${e.message}`; }
+    if (!r) { otherwise(); return ""; }
+    const amount = L.amountOf(r.weighIn), far = L.farFromLast(S.data, r.weighIn);
+    if (!L.saidNumber(text, r.weighIn)) return `Not sure I heard your weight right, so it wasn't logged. It's in your inbox. If it was ${amount}, capture it again.`;
+    if (far) return `${amount} is a long way from your last weight, ${L.amountOf(far)}, so it wasn't logged. It's in your inbox.`;
+    return moveToLog(item, (d) => L.logWeight(d, r.weighIn, r.goal), (d) => L.loggedWeightText(d, r.weighIn));
+  });
+}
+
+/** The AI checks whether a capture with a number in it belongs in a log under a goal or project. When it isn't sure, it asks. */
+function readLogEntry(item) {
+  const text = item.notes.trim() || item.title;
+  if (!S.apiKey || !L.maybeForLog(S.data, text)) return;
+  runBackground("Checking if that's progress to log", async () => {
+    const name = S.data.assistantName;
+    let e;
+    try { e = L.parseLogReply(S.data, await ai().readLogEntry(L.logBrief(S.data, text))); }
+    catch (x) { return `It's in your inbox. ${name} couldn't check whether it goes in a log: ${x.message}`; }
+    if (!e || (!e.target && !e.others.length)) return "";
+    if (e.sure && (e.value == null || L.saidAmount(text, e.value))) return moveToLog(item, (d) => L.addToLog(d, e), (d) => L.loggedText(d, e));
+    update((d) => (M.inbox(d).some((i) => i.id === item.id) ? L.askAbout(d, item, e) : d));
+    return `${name} has a question about "${text.slice(0, 40)}". It's in your Inbox.`;
+  });
+}
+
+// ---------- tasks that are really projects ----------
+
+export const makeItAProject = (item, step, title, outcome = "") =>
+  undoable(`"${title}" is a project now`, () => update((d) => startWith(d, item, step, title, outcome)));
+export const itsOneStep = (item) => undoable("Kept as one action", () => upsertItem({ ...item, oneStep: true }));
+
+/** The assistant's look through the list. Nothing changes until you accept, and ideas are kept only while the app is open. */
+export const spotter = { found: {}, busy: false, message: null };
+export async function spotProjects(batch) {
+  if (spotter.busy) return;
+  if (!batch.length) { spotter.message = "There's nothing to check right now."; return; }
+  Object.assign(spotter, { busy: true, message: null });
+  changed();
+  try {
+    const ideas = await ai().spotProjects(batch.map((i) => i.title), aiContext());
+    spotter.found = Object.fromEntries(ideas.filter((x) => batch[x.ref - 1]).map((x) => [batch[x.ref - 1].id, x]));
+    if (!ideas.length) spotter.message = "Everything else on your list looks like a single action.";
+  } catch (e) { spotter.message = e.message || "Something went wrong asking the AI."; }
+  finally { spotter.busy = false; changed(); }
 }
 
 export const upsertItem = (item) => update((d) => ({
@@ -224,8 +318,8 @@ export function applyClarify(item, c) {
   switch (c.destination) {
     case "trash": return deleteItem(item.id);
     case "do_now": return upsertItem({ ...item, title, captured: firstSaid, kind: "DONE", doneAt: Date.now() });
-    case "reference": return upsertItem({ ...item, kind: "REFERENCE", date: null });
-    case "someday": return upsertItem({ ...item, kind: "SOMEDAY", date: c.date });
+    case "reference": return upsertItem({ ...item, title, notes, captured: firstSaid, kind: "REFERENCE", date: null });
+    case "someday": return upsertItem({ ...item, title, notes, captured: firstSaid, kind: "SOMEDAY", date: c.date });
     case "waiting": return upsertItem({ ...item, title, notes, captured: firstSaid, kind: "WAITING", person: c.person, date: c.date, projectId: c.projectId });
     case "calendar": return upsertItem({ ...item, title, notes, captured: firstSaid, kind: "CALENDAR", date: c.date ?? M.todayStr(), context: c.context, person: c.person, projectId: c.projectId });
     case "project": {
@@ -279,7 +373,7 @@ export function runBackground(name, job) {
   S.notice = null;
   changed();
   job().then(
-    (msg) => { S.notice = [msg, true]; },
+    (said) => { const [msg, undo] = [said].flat(); S.notice = msg ? [msg, true, undo] : null; },
     (e) => { S.notice = [`${name} didn't work: ${e?.message || "Something went wrong."} Nothing was lost; you can try again.`, false]; },
   ).finally(() => { S.working = S.working.filter((w) => w !== name); changed(); });
 }

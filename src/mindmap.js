@@ -1,6 +1,7 @@
 // Ported from MindMap.kt: interactive zoomable mind map on an HTML5 canvas.
 // Supports Everything, Project, Horizon (Area/Goal), Person, and Topic maps, branch folding, and PNG image export/share.
 import * as M from "./model.js";
+import { w, say, contextTag } from "./words.js";
 import { S } from "./store.js";
 import * as R from "./store.js";
 import { cur, open, btn, render } from "./ui.js";
@@ -28,20 +29,20 @@ function shortDate(iso) {
 }
 
 function groupLabel(k) {
-  return { NEXT: "Next actions", WAITING: "Waiting for", CALENDAR: "Calendar", REFERENCE: "Reference", SOMEDAY: "Someday/Maybe" }[k] ?? M.KIND_LABEL[k];
+  return M.listName(k);
 }
 
 function itemNode(d, i, showProject = false) {
   const parts = [];
   if (i.kind === "NEXT") {
-    const sub = [i.context ? `@${i.context}` : null, M.isToday(i) ? "Today" : null].filter(Boolean).join(" · ");
+    const sub = [i.context ? contextTag(i.context) : null, M.isToday(i) ? "Today" : null].filter(Boolean).join(" · ");
     if (sub) parts.push(sub);
   } else if (i.kind === "WAITING") {
     parts.push("Waiting" + (i.person ? ` on ${i.person}` : ""));
   } else if (i.kind === "CALENDAR") {
     parts.push("Calendar" + (i.date ? ` · ${shortDate(i.date)}` : ""));
   } else {
-    parts.push(M.KIND_LABEL[i.kind]);
+    parts.push(M.kindLabel(i.kind));
   }
   if (i.person && i.kind !== "WAITING") parts.push(`with ${i.person}`);
   if (showProject) {
@@ -62,7 +63,7 @@ function openItemsOf(d, p) {
 function projectNode(d, p, grouped = false, folded = false) {
   const openList = openItemsOf(d, p);
   const stalled = !p.done && !p.someday && !openList.some((i) => ["NEXT", "WAITING", "CALENDAR"].includes(i.kind));
-  const note = p.someday ? "Someday/Maybe project" : stalled ? "No next action" : null;
+  const note = p.someday ? w("Someday/Maybe project") : stalled ? "No next action" : null;
   let children;
   if (!grouped) {
     children = openList.map((i) => itemNode(d, i));
@@ -104,7 +105,7 @@ function everythingMap(d) {
     const byCtx = new Map();
     single.forEach((i) => { const c = i.context ?? "No context"; if (!byCtx.has(c)) byCtx.set(c, []); byCtx.get(c).push(i); });
     const ctxChildren = [...byCtx.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([c, list]) =>
-      makeNode(`g:ctx:${c}`, c === "No context" ? c : `@${c}`, M.KIND_COLOR.NEXT, { children: list.map((i) => itemNode(d, i)) })
+      makeNode(`g:ctx:${c}`, c === "No context" ? w(c) : contextTag(c), M.KIND_COLOR.NEXT, { children: list.map((i) => itemNode(d, i)) })
     );
     branches.push(makeNode("g:single", "Single actions", M.KIND_COLOR.NEXT, { children: ctxChildren }));
   }
@@ -112,11 +113,11 @@ function everythingMap(d) {
   const waiting = loose("WAITING");
   if (waiting.length) {
     const byWho = new Map();
-    waiting.forEach((i) => { const w = i.person ?? "Someone"; if (!byWho.has(w)) byWho.set(w, []); byWho.get(w).push(i); });
-    const whoChildren = [...byWho.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([w, list]) =>
-      makeNode(`g:who:${w}`, w, M.KIND_COLOR.WAITING, { children: list.map((i) => itemNode(d, i)) })
+    waiting.forEach((i) => { const who = i.person ?? "Someone"; if (!byWho.has(who)) byWho.set(who, []); byWho.get(who).push(i); });
+    const whoChildren = [...byWho.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([who, list]) =>
+      makeNode(`g:who:${who}`, who, M.KIND_COLOR.WAITING, { children: list.map((i) => itemNode(d, i)) })
     );
-    branches.push(makeNode("g:waiting", "Waiting for", M.KIND_COLOR.WAITING, { children: whoChildren }));
+    branches.push(makeNode("g:waiting", M.listName("WAITING"), M.KIND_COLOR.WAITING, { children: whoChildren }));
   }
 
   const cal = loose("CALENDAR").sort((a, b) => (a.date ?? "9").localeCompare(b.date ?? "9"));
@@ -125,7 +126,7 @@ function everythingMap(d) {
   const laterProjects = d.projects.filter((p) => !p.done && p.someday);
   const laterItems = loose("SOMEDAY");
   if (laterProjects.length || laterItems.length) {
-    branches.push(makeNode("g:someday", "Someday/Maybe", M.KIND_COLOR.SOMEDAY, {
+    branches.push(makeNode("g:someday", M.listName("SOMEDAY"), M.KIND_COLOR.SOMEDAY, {
       children: [...laterProjects.map((p) => projectNode(d, p)), ...laterItems.map((i) => itemNode(d, i))],
       folded: true,
     }));
@@ -134,7 +135,7 @@ function everythingMap(d) {
   const inb = M.inbox(d);
   if (inb.length) {
     branches.push(makeNode("g:inbox", "Inbox", M.KIND_COLOR.INBOX, {
-      note: `${inb.length} to clarify`,
+      note: `${inb.length} to ${w("clarify")}`,
       children: inb.map((i) => itemNode(d, i)),
       folded: true,
     }));
@@ -166,16 +167,16 @@ export function buildMindMap(d, scope) {
     const active = M.activeProjects(d).filter((p) => p.horizon?.toLowerCase() === name.toLowerCase());
     const later = d.projects.filter((p) => !p.done && p.someday && p.horizon?.toLowerCase() === name.toLowerCase());
     const children = [...active.map((p) => projectNode(d, p))];
-    if (later.length) children.push(makeNode("g:later", "Someday/Maybe", M.KIND_COLOR.SOMEDAY, { children: later.map((p) => projectNode(d, p)) }));
+    if (later.length) children.push(makeNode("g:later", M.listName("SOMEDAY"), M.KIND_COLOR.SOMEDAY, { children: later.map((p) => projectNode(d, p)) }));
     return makeNode(`h:${name}`, name, isGoal ? GOAL_COLOR : AREA_COLOR, { note: isGoal ? "Goal" : "Area of focus", children });
   }
   if (scope.kind === "person") {
     const mine = d.items.filter((i) => i.person?.toLowerCase() === scope.name.toLowerCase() && OPEN_KINDS.includes(i.kind));
     const who = mine[0]?.person ?? scope.name;
     const groups = [
-      ["They owe you", mine.filter((i) => i.kind === "WAITING")],
-      ["To raise or do with them", mine.filter((i) => i.kind === "NEXT" || i.kind === "CALENDAR")],
-      ["Someday and reference", mine.filter((i) => i.kind === "SOMEDAY" || i.kind === "REFERENCE")],
+      ["Waiting on them", mine.filter((i) => i.kind === "WAITING")],
+      ["To talk about or do with them", mine.filter((i) => i.kind === "NEXT" || i.kind === "CALENDAR")],
+      [say("Someday and reference", "Later, and things to keep"), mine.filter((i) => i.kind === "SOMEDAY" || i.kind === "REFERENCE")],
     ].filter(([, l]) => l.length);
     return makeNode("person", who, PEOPLE_COLOR, {
       note: `${mine.length} open item${mine.length === 1 ? "" : "s"}`,

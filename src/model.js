@@ -1,12 +1,18 @@
-// The GTD data model, ported from Model.kt, Brief.kt and Assistant.kt (v1.6.0).
+// The GTD data model, ported from Model.kt, Brief.kt and Assistant.kt (2.0.0).
 // The JSON shape is identical to the Android backup file (version 3), so backups move freely between phone and web.
 import { stuckProjects, quietText } from "./unstick.js";
+import { contextLabel, plural, say, w } from "./words.js";
+import { addToLog, amountOf, entryFrom, isLog, logList, logNamed, logs, logWeight, removeFromLog, targetName, weighInOf } from "./logs.js";
 
 export const KINDS = ["INBOX", "REVIEW", "NEXT", "WAITING", "CALENDAR", "SOMEDAY", "REFERENCE", "DONE", "TRASH"];
 export const KIND_LABEL = {
   INBOX: "Inbox", REVIEW: "To review", NEXT: "Next action", WAITING: "Waiting for", CALENDAR: "Calendar",
   SOMEDAY: "Someday/Maybe", REFERENCE: "Reference", DONE: "Done", TRASH: "Trash",
 };
+/** What a kind of item is called on screen, in the words the person has chosen. */
+export const kindLabel = (k) => w(KIND_LABEL[k] ?? "?");
+/** A list's name as a heading: "Next actions", where a single task in it is a "next action". */
+export const listName = (k) => (k === "NEXT" ? "Next actions" : kindLabel(k));
 export const KIND_COLOR = {
   INBOX: "#607D8B", REVIEW: "#7E57C2", NEXT: "#1E88E5", WAITING: "#F9A825", CALENDAR: "#E53935",
   SOMEDAY: "#00897B", REFERENCE: "#8D6E63", DONE: "#43A047", TRASH: "#9E9E9E",
@@ -17,8 +23,8 @@ export const PROJECT_ICON = "🔧";
 export const ASK_COLOR = "#5E35B1";
 export const parseKind = (s) => KINDS.find((k) => k.toLowerCase() === String(s ?? "").toLowerCase()) ?? "INBOX";
 
-export const DEFAULT_CONTEXTS = ["Email", "Computer", "Office", "Home", "Phone", "Anywhere", "Errands", "Agendas", "Read/Review", "Braindead"];
-const OLD_DEFAULT_CONTEXTS = DEFAULT_CONTEXTS.map((c) => (c === "Office" ? "Work" : c));
+export const DEFAULT_CONTEXTS = ["Email", "Computer", "Office", "Home", "Phone", "Anywhere", "Errands", "Agendas", "Read/Review"];
+const OLD_DEFAULT_CONTEXTS = ["Email", "Computer", "Work", "Home", "Phone", "Anywhere", "Errands", "Agendas", "Read/Review", "Braindead"];
 export const ASSISTANT_NAMES = ["Sage", "Ally", "Nova", "Max", "Remy", "Juno", "Kit", "Ace", "Ivy", "Theo", "Milo", "Wren"];
 export const TODAY_LIMIT = 5;
 export const SURE = 0.85;
@@ -45,7 +51,9 @@ export function makeItem(f) {
   return {
     id: newId(), title: "", notes: "", kind: "INBOX", context: null, projectId: null, person: null, date: null, energy: null,
     minutes: null, createdAt: Date.now(), doneAt: null, proposed: null, reason: null, source: null, proposedProject: null,
-    proposedOutcome: null, confidence: null, original: null, checkedAt: null, whenWhere: null, today: null, captured: null, ...f,
+    proposedOutcome: null, confidence: null, original: null, checkedAt: null, whenWhere: null, today: null, captured: null,
+    /** You said this is a single action, so it isn't offered as a project again. */
+    oneStep: null, ...f,
   };
 }
 
@@ -56,7 +64,7 @@ function itemFromJson(o) {
     minutes: num(o.minutes) != null ? Math.trunc(o.minutes) : null, createdAt: num(o.createdAt) ?? Date.now(), doneAt: num(o.doneAt),
     proposed: str(o.proposed), reason: str(o.reason), source: str(o.source), proposedProject: str(o.proposedProject),
     proposedOutcome: str(o.proposedOutcome), confidence: num(o.confidence), original: str(o.original), checkedAt: num(o.checkedAt),
-    whenWhere: str(o.whenWhere), today: str(o.today), captured: str(o.captured),
+    whenWhere: str(o.whenWhere), today: str(o.today), captured: str(o.captured), oneStep: o.oneStep === true || null,
   });
 }
 
@@ -100,7 +108,20 @@ export function emptyData() {
   };
 }
 
-export function dataFromJson(o) {
+/**
+ * "Braindead" used to be a context as well as an energy level. Low energy covers both now.
+ * This runs on every load, because an older version on another device can still send it.
+ */
+function withoutBraindead(d) {
+  const gone = (c) => String(c ?? "").toLowerCase() === "braindead";
+  const contexts = d.contexts.filter((c) => !gone(c));
+  return { ...d, contexts: contexts.length ? contexts : [...DEFAULT_CONTEXTS],
+    items: d.items.map((i) => (gone(i.context) ? { ...i, context: null, energy: "low" } : i)), places: d.places.filter((p) => !gone(p.context)) };
+}
+
+export const dataFromJson = (o) => withoutBraindead(readJson(o));
+
+function readJson(o) {
   if (!o || typeof o !== "object") throw new Error("Not a backup file");
   const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
   const h = obj(o.horizons);
@@ -263,7 +284,7 @@ export const WEEKLY_REVIEW_STEPS = [
 
 export function defaultChecklists() {
   return [makeChecklist({ name: "Start of day", frequency: "Daily", steps: [
-    "Check email and deal with anything urgent", "Empty the physical in-basket", "Clarify the app inbox", "Review today's calendar and the Now list",
+    "Check email and deal with anything urgent", "Empty the physical in-basket", "Clarify the app inbox", "Review today's calendar and the Do next page",
   ] })];
 }
 
@@ -279,7 +300,7 @@ export const CHECKLIST_TEMPLATES = [
     "Reread your 12 to 18 month goals: on track, change, or drop?", "Rewrite your 2 to 5 year vision if it has shifted",
     "List what you finished this quarter and what it served", "Pick one or two projects to start next quarter"] },
   { name: "Start of workday", frequency: "Daily", steps: [
-    "Check email and deal with anything urgent", "Empty the physical in-basket", "Clarify the app inbox", "Review today's calendar", "Pick the next actions for today from Now"] },
+    "Check email and deal with anything urgent", "Empty the physical in-basket", "Clarify the app inbox", "Review today's calendar", "Pick the next actions for today from Do next"] },
   { name: "End of workday", frequency: "Daily", steps: [
     "Capture anything still on your mind", "Tick off what you finished", "Look at tomorrow's calendar", "Clear the desk for tomorrow"] },
   { name: "Travel prep", frequency: "As needed", steps: [
@@ -342,7 +363,7 @@ export const FINDING = {
 export function reviewBrief(d, t = todayStr(), now = Date.now()) {
   const out = [];
   const inb = inbox(d), rev = toReview(d);
-  if (inb.length || rev.length) out.push({ type: "INBOX", text: `${inb.length} in the inbox, ${rev.length} AI suggestion(s) to review` });
+  if (inb.length || rev.length) out.push({ type: "INBOX", text: `${inb.length} in the inbox, ${plural(rev.length, "AI suggestion")} to review` });
   const stalled = stalledProjects(d);
   const stalledIds = new Set(stalled.map((p) => p.id));
   stalled.forEach((p) => out.push({ type: "STALLED", text: p.title, projectId: p.id }));
@@ -399,7 +420,7 @@ export const DEFAULT_SWEEP = [
   ["Household", "Think about your home, your car and everything around them. Anything broken, worn out or overdue? Repairs, cleaning, things to organize, replace or get rid of? Car service, insurance, registration?"],
   ["Personal growth", "Think about your inner life. Reflection, faith, learning, books, courses, skills. Anything you want to start, or come back to?"],
   ["Fun and ideas", "Think about fun. Trips, hobbies, things to try, places to go, people to see. Any ideas you've had lately, even half-formed ones?"],
-  ["Waiting on others", "Think about what other people owe you. Replies, callbacks, things you lent out, orders and deliveries, decisions someone else has to make."],
+  ["Waiting on others", "Think about what you're waiting for from other people. Replies, callbacks, things you lent out, orders and deliveries, decisions someone else has to make."],
   ["Anything else", "Anything else on your mind? Anything nagging at you that hasn't come up yet?"],
 ].map(([name, prompt]) => ({ name, prompt }));
 
@@ -480,6 +501,7 @@ export function assistantSnapshot(d, today = todayStr()) {
     const notes = it.notes.trim() ? " | notes: " + it.notes.replace(/\n/g, " ").slice(0, 300) : "";
     L.push(`[${i + 1}] ${it.kind.toLowerCase()} | ${it.title} | ${it.context ?? "-"} | ${it.person ?? "-"} | ${projectFor(d, it)?.title ?? "-"} | ${it.date ?? "-"} | ${ageDays(it)}${notes}`);
   });
+  if (logs(d).length) L.push("Logs kept under goals and projects, with totals worked out by the app:", logList(d, today));
   const done = d.items.filter((i) => i.kind === "DONE").sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)).slice(0, 15);
   if (done.length) L.push("Recently done: " + done.map((i) => i.title).join("; "));
   L.push(`Weekly reviews done: ${d.reviewDates.length}, last: ${d.lastReview ?? "never"}`);
@@ -574,8 +596,15 @@ export function parseAssistant(raw, ids, d) {
         newProject: makeProject({ title, outcome: str(c.outcome) ?? "", horizon: str(c.horizon), someday: !!c.someday }),
       };
     }
+    if (op === "log") { const entry = entryFrom(d, c); return entry && { op, itemIds: [], entry }; }
+    if (op === "unlog") {
+      const log = logNamed(d, String(c.log ?? "")), entry = log && entryFrom(d, c);
+      return entry && { op, itemIds: [log.id], entry };
+    }
+    if (op === "log_weight") { const weighIn = weighInOf(c); return weighIn && { op, itemIds: [], weighIn, weightGoal: str(c.goal) }; }
     if (op === "set_notes") {
-      const r = refs(c);
+      // The assistant only sees the start of a long note, so it never rewrites a log: older entries would be lost.
+      const r = refs(c).filter((id) => !d.items.some((i) => i.id === id && isLog(i)));
       return r.length ? { op, itemIds: r, value: typeof c.value === "string" ? c.value : "" } : null;
     }
     if (["set_person", "set_context", "set_project", "set_kind", "set_date", "rename", "complete"].includes(op)) {
@@ -597,21 +626,26 @@ export function describeChange(d, c) {
   const list = names.length <= 3 ? names.map((n) => `"${n}"`).join(", ") : `${names.length} items`;
   switch (c.op) {
     case "set_person": return `Give ${list} to ${c.value ?? "no one"}`;
-    case "set_context": return `Set context of ${list} to @${c.value}`;
+    case "set_context": return say(`Set context of ${list} to @${c.value}`, `Set the place or tool of ${list} to ${contextLabel(c.value ?? "none")}`);
     case "set_project": return `Move ${list} to project ${c.value}`;
-    case "set_kind": return `Move ${list} to ${c.value ? KIND_LABEL[parseKind(c.value)] : "?"}`;
+    case "set_kind": return `Move ${list} to ${c.value ? kindLabel(parseKind(c.value)) : "?"}`;
     case "set_date": return `Set date of ${list} to ${c.value ?? "none"}`;
     case "set_notes": return `Update the notes on ${list}`;
     case "rename": return `Rename ${list} to "${c.value}"`;
     case "complete": return `Mark ${list} done`;
+    case "log": {
+      const under = targetName(d, c.entry.target);
+      return `Log ${c.entry.text} for ${c.entry.date} in your ${c.entry.log} log${under ? `, under "${under}"` : ""}`;
+    }
+    case "unlog": return `Take ${c.entry.text} on ${c.entry.date} out of your ${c.entry.log} log`;
+    case "log_weight": return `Log ${amountOf(c.weighIn)} for ${c.weighIn.date} in your weight log`;
     case "add": {
-      const listName = c.add?.kind === "NEXT" ? "Next actions" : (KIND_LABEL[c.add?.kind] ?? "Next actions");
-      return `Add "${c.add?.title}" to ${listName}` + (c.addProject ? ` (project ${c.addProject})` : "");
+      return `Add "${c.add?.title}" to ${listName(c.add?.kind ?? "NEXT")}` + (c.addProject ? ` (project ${c.addProject})` : "");
     }
     case "add_project": {
       const p = c.newProject;
       if (!p) return "New project";
-      return `Start ${p.someday ? "Someday/Maybe " : ""}project "${p.title}"` + (p.outcome.trim() ? `, done when ${p.outcome}` : "");
+      return `Start ${p.someday ? w("Someday/Maybe ") : ""}project "${p.title}"` + (p.outcome.trim() ? `, done when ${p.outcome}` : "");
     }
     default: return c.op;
   }
@@ -633,6 +667,9 @@ export function applyChanges(data, changes) {
       }
       continue;
     }
+    if (c.op === "log") { d = addToLog(d, c.entry); continue; }
+    if (c.op === "unlog") { d = removeFromLog(d, c.itemIds[0], c.entry.date, c.entry.text); continue; }
+    if (c.op === "log_weight") { d = logWeight(d, c.weighIn, c.weightGoal); continue; }
     if (c.op === "add" && c.add) {
       const pid = projectId(c.addProject);
       d = { ...d, items: [...d.items, { ...c.add, projectId: pid }] };
@@ -686,7 +723,7 @@ export function destinationKind(d) {
   return { waiting: "WAITING", calendar: "CALENDAR", someday: "SOMEDAY", reference: "REFERENCE", trash: "TRASH", do_now: "DONE" }[d] ?? "NEXT";
 }
 export function destinationLabel(d) {
-  return { project: "New project", do_now: "Do it now", waiting: "Waiting for", calendar: "Calendar", someday: "Someday/Maybe", reference: "Reference", trash: "Trash" }[d] ?? "Next action";
+  return w({ project: "New project", do_now: "Do it now", waiting: "Waiting for", calendar: "Calendar", someday: "Someday/Maybe", reference: "Reference", trash: "Delete" }[d] ?? "Next action");
 }
 
 export function proposalToReviewItem(p, source) {

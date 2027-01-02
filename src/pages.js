@@ -1,142 +1,29 @@
-// Pages opened on top of a tab: clarify, editors, Get Unstuck, More sections, voice settings, capture tools, Ask Sage, Workflow Map, Mind Map.
+// Pages opened on top of a tab: editors, Get Unstuck, More sections, voice settings, capture tools, Ask Sage, Workflow Map, Mind Map.
 import * as M from "./model.js";
 import { S } from "./store.js";
 import * as R from "./store.js";
 import { sync, signIn, signOut, answerOwner, beforeCopy, run as syncNow } from "./sync.js";
-import { looksSensitive } from "./ai.js";
 import * as A from "./ai.js";
 import { randomQuote } from "./quotes.js";
 import { STUCK_DAYS, STUCK_COLOR, quietDays, quietText, starters, unstickBrief } from "./unstick.js";
 import { renderWorkflowMap, workflowPage } from "./workflow.js";
 import { initMindMapPage, mindMapPage, mindMapTitle, mountMindMapCanvas, mindMapActions } from "./mindmap.js";
-import { cur, esc, tag, note, err, header, btn, chips, field, toggle, card, itemRow, quoteCard, register, actions, open, back, home, pageInit, listen, stopListening, noKey, render, toTop, onAfterRender } from "./ui.js";
+import { w, say, plural, contextLabel, contextTag, contextFromLabel, AGENDAS } from "./words.js";
+import { advanced } from "./modes.js";
+import * as L from "./logs.js";
+import { detailFields, sensitiveWarning } from "./sort.js";
+import { HIDDEN, hiddenProjectsPage, modeSettings, meetAssistant, goalLogs, projectLogs } from "./beginner.js";
+import { projectsTab, peopleTab } from "./screens.js";
+import { sectionTitle, aiBtn, cur, esc, tag, note, err, header, btn, chips, field, toggle, card, itemRow, quoteCard, register, actions, open, back, home, pageInit, listen, stopListening, noKey, render, toTop, onAfterRender } from "./ui.js";
 import { saveFile, addToCalendar, copyText, shareText, readAttachment, MAX_FILE_BYTES, speaker, canListen, canSpeak, usableVoices, chooseVoice, VoicePrefs, isIOS } from "./device.js";
 
 const C = M.KIND_COLOR;
 const byId = (id) => S.data.items.find((i) => i.id === id);
 const projById = (id) => S.data.projects.find((p) => p.id === id);
-const sensitiveWarning = (...t) => (looksSensitive(...t)
-  ? `<p class="sensitive">This looks like a password or an account number. It's kept on this device and hidden before anything is sent to the AI, but a password manager is a safer home for it.</p>` : "");
 const micHint = () => (canListen ? "" : note("Tip: tap the microphone on your keyboard to talk instead of typing."));
 
 onAfterRender(mountMindMapCanvas);
 actions(mindMapActions());
-
-// ---------- Clarify ----------
-
-pageInit("clarify", (pg) => {
-  const d = S.data, item = byId(pg.id);
-  if (!item) return;
-  const isReview = item.kind === "REVIEW";
-  const reviewProject = item.proposedProject ? M.activeProjects(d).find((p) => p.title.toLowerCase() === item.proposedProject.toLowerCase()) : null;
-  Object.assign(pg, {
-    destination: !isReview ? "next" : item.proposed === "next" && item.proposedProject && !reviewProject ? "project" : item.proposed ?? "next",
-    nextAction: item.title,
-    context: item.context ? d.contexts.find((c) => c.toLowerCase() === item.context.toLowerCase()) ?? null : null,
-    person: item.person ?? "", date: item.date ?? "", lowEnergy: item.energy === "low", minutes: item.minutes?.toString() ?? "",
-    projectId: item.projectId ?? reviewProject?.id ?? null, projectTitle: reviewProject ? "" : item.proposedProject ?? "",
-    projectOutcome: item.proposedOutcome ?? "", whenWhere: item.whenWhere ?? "", suggestion: null,
-  });
-  pg.aiPick = isReview ? { destination: pg.destination, title: item.title, context: pg.context, project: item.proposedProject } : null;
-});
-
-function clarify(pg) {
-  const d = S.data, item = byId(pg.id);
-  if (!item) return null;
-  const isReview = item.kind === "REVIEW";
-  const captured = item.original ?? (isReview && item.notes.trim() ? item.notes : null) ?? item.title;
-  const dest = pg.destination;
-  let h = `<div class="pad">` + card(`<small>${isReview ? `The AI suggests (${esc(item.source ?? "AI")})` : "What exactly is this?"}</small>
-    <h3>${esc(isReview ? captured : item.title)}</h3>
-    ${!isReview && item.notes.trim() && item.notes !== item.title ? `<p class="small pre">${esc(item.notes.slice(0, 600))}</p>` : ""}
-    ${isReview && item.reason ? `<small style="color:${C.REVIEW}">AI: ${esc(item.reason)}</small>` : ""}
-    ${sensitiveWarning(captured, item.title, item.notes)}`, null, "soft");
-  if (S.apiKey) h += btn(pg.busy ? "Thinking..." : "Suggest with AI", "suggest", { disabled: pg.busy }, "outline");
-  else h += noKey();
-  h += err(pg.error);
-  const s = pg.suggestion;
-  if (s) {
-    if (s.reason.trim()) h += `<p class="ai">AI: ${esc(s.reason)}</p>`;
-    if (s.splitInto.length > 1) h += card(`<b>This looks like ${s.splitInto.length} separate things:</b>${s.splitInto.map((x) => `<div>- ${esc(x)}</div>`).join("")}${btn("Split into separate inbox items", "splitItem")}`);
-  }
-  h += `<h4>Where does it go?</h4>` + chips("destination", M.DESTINATIONS, dest, false);
-  if (dest === "trash") h += `<p>Deleted for good. Nothing to file.</p>`;
-  if (dest === "reference") h += `<p>Kept in Reference. No action.</p>`;
-  if (dest === "do_now") h += `<p>Do it now, then tap Done. It's recorded as finished.</p>`;
-  if (dest === "project") {
-    h += field("Project name", "projectTitle", pg.projectTitle || item.title);
-    h += field("What does DONE look like?", "projectOutcome", pg.projectOutcome, { rows: 2 });
-  }
-  if (["next", "project", "waiting", "calendar", "do_now"].includes(dest)) {
-    h += field(dest === "waiting" ? "What are you waiting for?" : "Next physical action", "nextAction", pg.nextAction,
-      { hint: dest === "waiting" ? null : "Start with a verb: call, email, buy, draft..." });
-  }
-  if (["next", "project", "calendar"].includes(dest)) {
-    h += `<h4>Context</h4>` + chips("context", d.contexts.map((c) => [c, c]), pg.context);
-    h += toggle("Low energy (fits Braindead time)", "lowEnergy", pg.lowEnergy);
-    h += field("Minutes it takes (optional)", "minutes", pg.minutes, { inputmode: "numeric" });
-  }
-  if (["next", "project"].includes(dest)) {
-    h += field("When and where (optional)", "whenWhere", pg.whenWhere, { hint: 'A small plan makes it more likely to happen, like "Saturday morning, at the hardware store".' });
-  }
-  if (["waiting", "next", "calendar", "project"].includes(dest)) h += field(dest === "waiting" ? "Who has it?" : "Person (for an agenda, optional)", "person", pg.person);
-  if (["calendar", "waiting", "someday"].includes(dest)) {
-    h += field(dest === "calendar" ? "Day it must happen" : dest === "waiting" ? "Follow up on (optional)" : "Bring forward on (optional)", "date", pg.date, { type: "date" });
-  }
-  if (["next", "waiting", "calendar"].includes(dest) && M.activeProjects(d).length) {
-    h += `<h4>Part of a project?</h4>` + chips("projectId", M.activeProjects(d).map((p) => [p.id, p.title]), pg.projectId);
-  }
-  h += `<div class="rowb sticky">${btn(dest === "do_now" ? "Done" : "File it", "fileIt", {}, "filled")}
-    ${isReview ? btn(item.original != null ? "Back to inbox" : "Discard", "clarifyReject") : btn("Later", "back")}</div>`;
-  return h + `</div>`;
-}
-
-actions({
-  suggest: async () => {
-    const pg = cur(), d = S.data, item = byId(pg.id);
-    const isReview = item.kind === "REVIEW";
-    const captured = item.original ?? (isReview && item.notes.trim() ? item.notes : null) ?? item.title;
-    pg.busy = true; pg.error = null; render();
-    try {
-      const s = await R.ai().clarify([...new Set([captured, item.title, item.notes].filter((t) => t.trim()))].join("\n"), R.aiContext());
-      pg.suggestion = s;
-      pg.destination = M.DESTINATIONS.map((x) => x[0]).includes(s.destination) ? s.destination : "next";
-      if (s.nextAction.trim()) pg.nextAction = s.nextAction;
-      pg.context = d.contexts.find((c) => c.toLowerCase() === (s.context ?? "").toLowerCase()) ?? pg.context;
-      if (s.person) pg.person = s.person;
-      if (s.date) pg.date = s.date;
-      pg.lowEnergy = s.energy === "low";
-      if (s.minutes != null) pg.minutes = String(s.minutes);
-      if (s.projectTitle) {
-        const existing = M.activeProjects(d).find((p) => p.title.toLowerCase() === s.projectTitle.toLowerCase());
-        if (existing && pg.destination !== "project") pg.projectId = existing.id;
-        else { pg.projectTitle = s.projectTitle; pg.projectOutcome = s.projectOutcome ?? ""; }
-      }
-      pg.aiPick = { destination: pg.destination, title: pg.nextAction, context: pg.context, project: s.projectTitle };
-    } catch (e) { pg.error = e.message || "Something went wrong asking the AI."; }
-    finally { pg.busy = false; }
-  },
-  splitItem: () => { const pg = cur(); R.split(byId(pg.id), pg.suggestion.splitInto); back(); },
-  clarifyReject: () => { const pg = cur(); R.rejectProposal(byId(pg.id)); back(); },
-  fileIt: () => {
-    const pg = cur(), d = S.data, item = byId(pg.id);
-    const captured = item.original ?? (item.kind === "REVIEW" && item.notes.trim() ? item.notes : null) ?? item.title;
-    if (pg.aiPick) {
-      const chosenProject = pg.destination === "project" ? (pg.projectTitle.trim() || item.title) : d.projects.find((p) => p.id === pg.projectId)?.title ?? null;
-      const lesson = M.lessonFor(captured, pg.aiPick, { destination: pg.destination, title: pg.nextAction, context: pg.context, project: chosenProject });
-      if (lesson) R.learn(lesson);
-      R.recordAi(lesson ? "edited" : "accepted");
-    }
-    R.applyClarify(M.clearedProposal(byId(pg.id)), {
-      destination: pg.destination, nextAction: pg.nextAction.trim(), context: pg.context, person: pg.person.trim() || null,
-      date: M.validDate(pg.date), lowEnergy: pg.lowEnergy, minutes: parseInt(pg.minutes, 10) || null, projectId: pg.projectId,
-      newProjectTitle: pg.projectTitle.trim() || item.title, newProjectOutcome: pg.projectOutcome, whenWhere: pg.whenWhere,
-    });
-    const nextInbox = M.inbox(S.data).find((i) => i.id !== item.id);
-    back();
-    if (item.kind === "INBOX" && nextInbox) open({ type: "clarify", id: nextInbox.id });
-  },
-});
 
 // ---------- Item editor ----------
 
@@ -145,6 +32,8 @@ pageInit("edit", (pg) => {
   if (!i) return;
   Object.assign(pg, { title: i.title, notes: i.notes, kind: i.kind, context: i.context, person: i.person ?? "", date: i.date ?? "",
     lowEnergy: i.energy === "low", minutes: i.minutes?.toString() ?? "", projectId: i.projectId, whenWhere: i.whenWhere ?? "", onToday: M.isToday(i) });
+  // Basic keeps the extras folded until this item has some.
+  pg.details = advanced(S.data) || !!(i.context || i.person || i.minutes || i.whenWhere || i.projectId || i.energy === "low");
 });
 
 function editItem(pg) {
@@ -153,18 +42,21 @@ function editItem(pg) {
   let h = `<div class="pad">` + field("Title", "title", pg.title);
   if (item.captured && item.captured.trim() !== pg.title.trim()) h += note(`You first captured: "${item.captured.slice(0, 300)}"`);
   h += field("Notes", "notes", pg.notes, { rows: 3 }) + sensitiveWarning(pg.title, pg.notes);
-  h += `<h4>List</h4>` + chips("kind", M.KINDS.filter((k) => k !== "TRASH" && k !== "REVIEW").map((k) => [k, M.KIND_LABEL[k]]), pg.kind, false);
-  h += `<h4>Context</h4>` + chips("context", d.contexts.map((c) => [c, c]), pg.context);
-  h += toggle("Low energy", "lowEnergy", pg.lowEnergy) + field("Minutes", "minutes", pg.minutes, { inputmode: "numeric" });
+  h += `<h4>List</h4>` + chips("kind", M.KINDS.filter((k) => k !== "TRASH" && k !== "REVIEW").map((k) => [k, M.listName(k)]), pg.kind, false);
+  const dated = ["CALENDAR", "WAITING", "SOMEDAY", "REFERENCE"].includes(pg.kind) || pg.date, dateBox = field("Date", "date", pg.date, { type: "date", hint: w("Calendar: the day it must happen. Someday or Reference: the day it comes back to the inbox.") });
+  if (!pg.details) h += (dated ? dateBox : "") + btn("▾ Add details", "sortDetails") + `<small class="muted under">Optional. Helps the app pick the right task for where you are, your time and your energy.</small>`;
+  else {
+  h += detailFields(pg);
   if (pg.kind === "NEXT") {
     h += field("When and where (optional)", "whenWhere", pg.whenWhere, { hint: 'Like "Saturday morning, at the hardware store".' });
     h += toggle("On today's list", "onToday", pg.onToday);
   }
   h += field("Person", "person", pg.person);
-  h += field("Date", "date", pg.date, { type: "date", hint: "Calendar: the day it must happen. Someday or Reference: the day it comes back to the inbox." });
+  h += dateBox;
   if (M.activeProjects(d).length) h += `<h4>Project</h4>` + chips("projectId", M.activeProjects(d).map((p) => [p.id, p.title]), pg.projectId);
+  }
   h += `<div class="rowb">${btn("Save", "saveItem", {}, "filled")}${btn("Back to inbox", "itemToInbox")}${btn("Delete", "deleteItem")}</div><div class="rowb">`;
-  if (["NEXT", "WAITING", "CALENDAR"].includes(item.kind)) h += btn("Help me do this", "assist", { "data-id": item.id }, "outline");
+  if (["NEXT", "WAITING", "CALENDAR"].includes(item.kind)) h += aiBtn("Help me do this", "assist", { "data-id": item.id }, "outline");
   if (pg.kind === "CALENDAR" || M.validDate(pg.date)) h += btn("Add to my calendar", "itemToCalendar");
   return h + `</div></div>`;
 }
@@ -216,7 +108,7 @@ function getUnstuckCard(pg, p, d) {
 
   const starterRow = (s, idx, prefix) => {
     const done = pg.unstickAdded.includes(s.title);
-    const meta = [s.minutes != null ? `${s.minutes} min` : null, s.context ? `@${s.context}` : null, s.why?.trim() || null].filter(Boolean).join(" · ");
+    const meta = [s.minutes != null ? `${s.minutes} min` : null, s.context ? contextTag(s.context) : null, s.why?.trim() || null].filter(Boolean).join(" · ");
     pg._starters = pg._starters || {};
     const key = `${prefix}-${idx}`;
     pg._starters[key] = s;
@@ -238,7 +130,7 @@ function getUnstuckCard(pg, p, d) {
       shown.map((s, idx) => starterRow(s, idx, "q")).join("") +
       `<div class="rowb">${all.length > 3 ? btn("Other ideas", "moreStarters") : ""}${isStuck ? btn("Not this week", "snoozeThisProject") : ""}</div>`;
     if (S.apiKey) {
-      inner += btn(pg.unstickBusy ? `${name} is thinking about ${p.title.slice(0, 30)}...` : `Ask ${name} how to move this one forward`,
+      inner += aiBtn(pg.unstickBusy ? `${name} is thinking about ${p.title.slice(0, 30)}...` : `Ask ${name} how to move this one forward`,
         "askUnstick", { disabled: pg.unstickBusy }, "outline") +
         `<small class="muted">${esc(name)} reads this project's outcome, notes and actions and suggests what usually moves this kind of project.</small>`;
     }
@@ -260,16 +152,16 @@ function getUnstuckCard(pg, p, d) {
 function editProject(pg) {
   const d = S.data, p = projById(pg.id);
   if (!p) return null;
-  let h = `<div class="pad">` + field("Project", "title", pg.title) + field("What does DONE look like?", "outcome", pg.outcome, { rows: 2 });
+  let h = `<div class="pad">` + field("Project", "title", pg.title) + field(say("What does DONE look like?", "How will you know it's finished? (optional)"), "outcome", pg.outcome, { rows: 2 });
   const hz = [...d.horizons.goals.map((g) => [g, "Goal: " + g]), ...d.horizons.areas.map((a) => [a, "Area: " + a])];
   if (hz.length) h += `<h4>Serves which goal or area?</h4>` + chips("horizon", hz, pg.horizon);
-  h += `<h4>Actions</h4>` + d.items.filter((i) => i.projectId === p.id && i.kind !== "DONE").map((i) => itemRow(i, { check: i.kind === "NEXT", act: "projectItem" })).join("");
+  h += `<h4>Actions</h4>` + d.items.filter((i) => i.projectId === p.id && i.kind !== "DONE" && !L.isLog(i)).map((i) => itemRow(i, { check: i.kind === "NEXT", act: "projectItem" })).join("");
   h += `<div class="inline-add"><input data-bind="newAction" data-enter="projectAddAction" placeholder="Add a next action" value="${esc(pg.newAction)}">${btn("Add", "projectAddAction", { "data-needs": "newAction", disabled: !pg.newAction.trim() })}</div>`;
-  h += getUnstuckCard(pg, p, d);
+  h += projectLogs(p.id) + getUnstuckCard(pg, p, d);
   h += field("Support material and notes", "support", pg.support, { rows: 4 });
-  if (p.docs.length) h += note(`${p.docs.length} document(s) saved with this project on the Android phone.`);
+  if (p.docs.length) h += note(`${plural(p.docs.length, "document")} saved with this project on the Android phone.`);
   h += `<div class="rowb">${btn("Save", "saveProject", {}, "filled")}${btn("Completed", "completeProject", {}, "outline")}</div>
-    <div class="rowb">${btn("Mind map", "projectMindMap", {}, "text ask")}${btn(p.someday ? "Make active" : "Move to Someday", "somedayProject")}${btn("Delete", "deleteProject")}</div>`;
+    <div class="rowb">${btn("Mind map", "projectMindMap", {}, "text ask")}${btn(p.someday ? "Make active" : w("Move to Someday"), "somedayProject")}${btn("Delete", "deleteProject")}</div>`;
   return h + `</div>`;
 }
 
@@ -361,7 +253,7 @@ function templates() {
   return `<div class="pad">` + note("Add one, then change the steps to suit you. Each opens in Routines.") +
     header("Reviews and routines", C.NEXT, "▶") + M.CHECKLIST_TEMPLATES.map((t) => tcard(t, { "data-name": t.name })).join("") +
     header("Areas of focus check-ins", C.SOMEDAY, "♡") +
-    note("David Allen suggests a regular look at each area of your life you want to keep up. Your own areas from Horizons are included.") +
+    note("David Allen suggests a regular look at each area of your life you want to keep up. Your own areas are included.") +
     areas.map((a) => tcard(M.areaCheckin(a), { "data-area": a })).join("") + `</div>`;
 }
 
@@ -373,6 +265,9 @@ function section(pg) {
     ? `<div class="pad">` + items.map((i) => itemRow(i, { check: checkable || i.kind === "CALENDAR" })).join("") + `</div>`
     : `<div class="pad">${note(empty)}</div>`);
   switch (pg.name) {
+    case "Projects": return projectsTab(pg);
+    case "People": return peopleTab(pg);
+    case HIDDEN: return hiddenProjectsPage(pg);
     case "Weekly review": return review(pg);
     case "Calendar": return list(d.items.filter((i) => i.kind === "CALENDAR").sort((a, b) => (a.date ?? "").localeCompare(b.date ?? "")),
       "Nothing on the calendar. Only put actions here that must happen on a specific day.");
@@ -393,7 +288,7 @@ function someday() {
   const d = S.data;
   const items = d.items.filter((i) => i.kind === "SOMEDAY"), projects = d.projects.filter((p) => p.someday && !p.done);
   let h = `<div class="pad">`;
-  if (!items.length && !projects.length) h += note("Nothing parked. Someday/Maybe is for things you might do, but not now.");
+  if (!items.length && !projects.length) h += note(w("Nothing parked. Someday/Maybe is for things you might do, but not now."));
   h += projects.map((p) => `<div class="row"><div class="body tap" data-act="project" data-id="${p.id}">Project: ${esc(p.title)}</div>${btn("Activate", "activateProject", { "data-id": p.id })}</div>`).join("");
   h += items.map((i) => `<div class="row-wrap">${itemRow(i)}${btn("To inbox", "toInbox", { "data-id": i.id }, "text small")}</div>`).join("");
   return h + `</div>`;
@@ -408,8 +303,8 @@ function reference(pg) {
   const q = (pg.q ?? "").toLowerCase();
   const list = S.data.items.filter((i) => i.kind === "REFERENCE").filter((i) => !q || i.title.toLowerCase().includes(q) || i.notes.toLowerCase().includes(q))
     .sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase()));
-  return `<div class="pad"><input type="search" data-bind="q" data-live placeholder="Search reference" value="${esc(pg.q ?? "")}">` +
-    (list.length ? list.map((i) => itemRow(i)).join("") : note("No reference items yet.")) + `</div>`;
+  return `<div class="pad"><input type="search" data-bind="q" data-live placeholder="${say("Search reference", "Search things to keep")}" value="${esc(pg.q ?? "")}">` +
+    (list.length ? list.map((i) => itemRow(i)).join("") : note(say("No reference items yet.", "Nothing kept here yet."))) + `</div>`;
 }
 
 function horizons(pg) {
@@ -423,7 +318,7 @@ function horizons(pg) {
     btn(pg.saved ? "Saved" : "Save", "saveHorizons", {}, "filled") + `<h4>What each goal and area is driving</h4>`;
   for (const name of [...h.goals, ...h.areas]) {
     const ps = M.activeProjects(d).filter((p) => p.horizon === name);
-    out += `<h5>${esc(name)}</h5>` + (ps.length ? ps.map((p) => `<div class="small">- ${esc(p.title)}</div>`).join("") : `<small class="warn">No active project</small>`);
+    out += `<h5>${esc(name)}</h5>` + (h.goals.includes(name) ? goalLogs(name) : "") + (ps.length ? ps.map((p) => `<div class="small">- ${esc(p.title)}</div>`).join("") : `<small class="warn">No active project</small>`);
   }
   return out + `</div>`;
 }
@@ -432,7 +327,15 @@ actions({
   saveHorizons: () => {
     const pg = cur();
     const lines = (s) => s.split("\n").map((x) => x.trim()).filter(Boolean);
-    R.update((d) => ({ ...d, horizons: { purpose: pg.purpose.trim(), vision: pg.vision.trim(), areas: lines(pg.areas), goals: lines(pg.goals) } }));
+    const goals = lines(pg.goals);
+    R.update((d) => {
+      const n = { ...d, horizons: { ...d.horizons, purpose: pg.purpose.trim(), vision: pg.vision.trim(), areas: lines(pg.areas), goals } };
+      // When a single goal was reworded in place, its projects and logs stay with it.
+      const was = d.horizons.goals, moved = was.length === goals.length ? was.map((g, i) => [g, goals[i]]).filter(([a, b]) => a !== b) : [];
+      if (moved.length !== 1 || goals.includes(moved[0][0]) || was.includes(moved[0][1])) return n;
+      const [[old, now]] = moved;
+      return { ...L.renameLogGoal(n, old, now), projects: n.projects.map((p) => (p.horizon === old ? { ...p, horizon: now } : p)) };
+    });
     pg.saved = true; setTimeout(() => { pg.saved = false; render(); }, 1500);
   },
 });
@@ -466,10 +369,10 @@ function freshStart(pg) {
   const past = d.items.filter((i) => i.kind === "CALENDAR" && i.date && i.date < t).length;
   return `<div class="pad"><h2>Fell off the wagon? Everyone does.</h2>
     <p>A fresh start clears the guilt so you can trust your lists again. Nothing is deleted:</p>
-    <p>- ${stale} next action(s) untouched for over a month move to Someday/Maybe, to look at when you're ready</p>
-    <p>- ${past} calendar item(s) in the past go back to the inbox to decide again</p>
+    <p>- ${plural(stale, "next action")} untouched for over a month ${stale === 1 ? "moves" : "move"} to ${M.listName("SOMEDAY")}, to look at when you're ready</p>
+    <p>- ${plural(past, "calendar item")} in the past ${past === 1 ? "goes" : "go"} back to the inbox to decide again</p>
     <p>Then a quick weekly review gets everything current.</p>${quoteCard(11)}
-    ${pg.result ? `<p class="ok">Done: ${pg.result[0]} moved to Someday, ${pg.result[1]} back to the inbox.</p>${btn("Start a quick review", "section", { "data-name": "Weekly review" }, "filled")}`
+    ${pg.result ? `<p class="ok">Done: ${pg.result[0]} moved to ${w("Someday")}, ${pg.result[1]} back to the inbox.</p>${btn("Start a quick review", "section", { "data-name": "Weekly review" }, "filled")}`
       : btn("Give me a fresh start", "doFreshStart", {}, "filled")}</div>`;
 }
 actions({ doFreshStart: () => { cur().result = R.freshStart(); } });
@@ -482,12 +385,12 @@ function review(pg) {
   if (step < 0) {
     h += `<p class="lead">Get clear, get current, get creative. About 30 to 60 minutes.</p>` + quoteCard(3) + reviewBrief(pg) + reviewTrend();
     if (S.apiKey) {
-      h += btn(pg.busy ? "Preparing..." : "Add an AI coaching note", "coach", { disabled: pg.busy }, "outline") +
+      h += aiBtn(pg.busy ? "Preparing..." : "Add an AI coaching note", "coach", { disabled: pg.busy }, "outline") +
         note("Sends your project, action and goal titles (not notes) to Claude.");
     }
     h += err(pg.error) + (pg.briefing ? card(`<p class="pre">${esc(pg.briefing)}</p>`) : "") + btn("Start the review", "reviewStep", { "data-step": 0 }, "filled");
   } else {
-    h += `<small class="kicker">Step ${step + 1} of ${M.WEEKLY_REVIEW_STEPS.length}</small><h2>${esc(M.WEEKLY_REVIEW_STEPS[step])}</h2>` + reviewStepDetail(step);
+    h += `<small class="kicker">Step ${step + 1} of ${M.WEEKLY_REVIEW_STEPS.length}</small><h2>${esc(w(M.WEEKLY_REVIEW_STEPS[step]))}</h2>` + reviewStepDetail(step);
     if (pg.briefing) h += card(`<p class="pre small">${esc(pg.briefing)}</p>`);
     h += `<div class="rowb">${step > 0 ? btn("Back", "reviewStep", { "data-step": step - 1 }) : ""}
       ${step < M.WEEKLY_REVIEW_STEPS.length - 1 ? btn("Next step", "reviewStep", { "data-step": step + 1 }, "filled") : btn("Finish review", "finishReview", {}, "filled")}</div>`;
@@ -498,7 +401,7 @@ function review(pg) {
 function reviewStepDetail(step) {
   const d = S.data, t = M.todayStr();
   switch (step) {
-    case 0: case 1: return `<p>Inbox: ${M.inbox(d).length} item(s).</p>` + M.inbox(d).slice(0, 20).map((i) => itemRow(i, { act: "clarify" })).join("") +
+    case 0: case 1: return `<p>Inbox: ${plural(M.inbox(d).length, "item")}.</p>` + M.inbox(d).slice(0, 20).map((i) => itemRow(i, { act: "clarify" })).join("") +
       note("Use the pencil button to capture anything still on your mind.");
     case 2: case 3: {
       const stalled = new Set(M.stalledProjects(d).map((p) => p.id));
@@ -512,10 +415,10 @@ function reviewStepDetail(step) {
     case 8: {
       const list = [...d.horizons.goals, ...d.horizons.areas].map((n) => {
         const c = M.activeProjects(d).filter((p) => p.horizon === n).length;
-        return `<p class="${c === 0 ? "warn" : ""}">${esc(n)}: ${c} active project(s)</p>`;
+        return `<p class="${c === 0 ? "warn" : ""}">${esc(n)}: ${plural(c, "active project")}</p>`;
       }).join("");
       const mapBtn = M.activeProjects(d).length ? btn("See it all as a mind map", "openMap", {}, "text ask") : "";
-      return list + mapBtn;
+      return list + d.horizons.goals.map((g) => { const l = goalLogs(g); return l ? `<h5>${esc(g)}</h5>${l}` : ""; }).join("") + mapBtn;
     }
     default: return "";
   }
@@ -531,7 +434,7 @@ function reviewTrend() {
     const trend = change === 0 ? "same as last review" : (change < 0) === lowerIsBetter ? "better than last review" : "worse than last review";
     return `<div class="small">${esc(label)}: ${values.join(" → ")}  (now ${now[k]}, ${trend})</div>`;
   };
-  return `<h4>Your last ${log.length} review(s)</h4><small class="muted">${log.map((x) => x.date.slice(5)).join("  ")}</small>` +
+  return `<h4>Your last ${plural(log.length, "review")}</h4><small class="muted">${log.map((x) => x.date.slice(5)).join("  ")}</small>` +
     row("Inbox", "inbox") + row("Projects with no next action", "stalled") + row("Follow-ups overdue", "followUps") +
     row("Calendar items in the past", "overdue") + row("Actions sitting over a month", "stale") + row("Next actions", "nextActions", false) +
     note("Saved each time you finish a review.");
@@ -546,22 +449,22 @@ function reviewBrief(pg) {
   for (const type of types) {
     const list = findings.filter((f) => f.type === type);
     const isProj = type === "STALLED" || type === "UNSERVED" || type === "QUIET";
-    h += header(M.FINDING[type], colors[type], isProj ? M.PROJECT_ICON : "▶", type === "INBOX" ? null : list.length);
-    if (type === "VAGUE" && S.apiKey) h += btn(pg.sharpening ? "Sharpening..." : "Sharpen these with AI", "sharpen", { disabled: pg.sharpening }, "outline") + err(pg.sharpenError);
+    h += header(w(M.FINDING[type]), colors[type], isProj ? M.PROJECT_ICON : "▶", type === "INBOX" ? null : list.length);
+    if (type === "VAGUE" && S.apiKey) h += aiBtn(pg.sharpening ? "Sharpening..." : "Sharpen these with AI", "sharpen", { disabled: pg.sharpening }, "outline") + err(pg.sharpenError);
     for (const f of list.slice(0, 15)) {
       const item = f.itemId ? byId(f.itemId) : null;
       let fix = "";
       if (type === "INBOX") {
         const first = M.inbox(d)[0], r = M.toReview(d)[0];
-        fix = first ? btn("Clarify now", "clarify", { "data-id": first.id }) : r ? btn("Review suggestions", "clarify", { "data-id": r.id }) : "";
+        fix = first ? btn(w("Clarify now"), "clarify", { "data-id": first.id }) : r ? btn("Review suggestions", "clarify", { "data-id": r.id }) : "";
       } else if (type === "STALLED") fix = btn("Add a next action", "project", { "data-id": f.projectId });
       else if (type === "QUIET") fix = btn("Get unstuck ideas", "project", { "data-id": f.projectId });
       else if (type === "OVERDUE" && item) fix = btn("Done", "doneOne", { "data-id": item.id }) + btn("Move to today", "fixToday", { "data-id": item.id });
-      else if (type === "FOLLOW_UP" && item) fix = btn("Add follow-up to agenda", "fixFollowUp", { "data-id": item.id }) + btn("Received", "doneOne", { "data-id": item.id });
+      else if (type === "FOLLOW_UP" && item) fix = btn(say("Add follow-up to agenda", "Add a reminder to ask them"), "fixFollowUp", { "data-id": item.id }) + btn("Received", "doneOne", { "data-id": item.id });
       else if (type === "VAGUE" && item) {
         const better = pg.rewrites?.[item.id];
         fix = better && better !== item.title ? btn("Use: " + better, "useRewrite", { "data-id": item.id }) : btn("Reword", "edit", { "data-id": item.id });
-      } else if (type === "STALE" && item) fix = btn("Move to Someday", "toSomeday", { "data-id": item.id }) + btn("Still on", "stillOn", { "data-id": item.id });
+      } else if (type === "STALE" && item) fix = btn(w("Move to Someday"), "toSomeday", { "data-id": item.id }) + btn("Still on", "stillOn", { "data-id": item.id });
       else if (type === "UNSERVED") fix = btn("Add a project", "fixUnserved", { "data-name": f.text });
       h += `<div class="finding"><div>${esc(f.text)}</div><div class="rowb">${fix}</div></div>`;
     }
@@ -597,7 +500,7 @@ actions({
   fixToday: (el) => { const i = byId(el.dataset.id); R.upsertItem({ ...i, date: M.todayStr() }); },
   fixFollowUp: (el) => {
     const i = byId(el.dataset.id);
-    R.upsertItem(M.makeItem({ title: "Follow up: " + i.title, kind: "NEXT", context: "Agendas", person: i.person, projectId: i.projectId }));
+    R.upsertItem(M.makeItem({ title: "Follow up: " + i.title, kind: "NEXT", context: AGENDAS, person: i.person, projectId: i.projectId }));
     R.upsertItem({ ...i, date: M.addDays(M.todayStr(), 7) });
   },
   stillOn: (el) => { const i = byId(el.dataset.id); R.upsertItem({ ...i, createdAt: Date.now() }); },
@@ -660,13 +563,13 @@ function accountHtml(pg) {
 
 function settings(pg) {
   const d = S.data;
-  if (pg.key === undefined) Object.assign(pg, { key: S.apiKey, contexts: d.contexts.join(", "), myName: d.myName });
-  let h = `<div class="pad">` + accountHtml(pg) + `<h4>AI</h4>` +
-    note("Paste a Claude API key from console.anthropic.com. It stays on this device. AI suggestions send the item you're clarifying to Claude.") +
+  if (pg.key === undefined) Object.assign(pg, { key: S.apiKey, contexts: d.contexts.map(contextLabel).join(", "), myName: d.myName });
+  let h = `<div class="pad">` + modeSettings() + accountHtml(pg) + `<h4>AI</h4>` +
+    note(w("Paste a Claude API key from console.anthropic.com. It stays on this device. AI suggestions send the item you're clarifying to Claude.")) +
     field("Claude API key", "key", pg.key, { type: "password" }) +
     `<div class="rowb">${btn(pg.keySaved ? "Saved" : "Save key", "saveKey", {}, "filled")}${btn("Remove", "removeKey")}</div>`;
 
-  h += `<h4>Your assistant</h4>` + note(`Pick a short name. You'll see an "Ask ${d.assistantName}" button on the capture screen and a ☺ button at the top of every page. Ask about your day or your lists, or ask it to reorganize things; it always shows changes before making them.`) +
+  h += `<h4>Your assistant</h4>` + note(`Pick a short name. You'll see an "Ask ${d.assistantName}" button on the capture screen and a small robot at the top of every page. Ask about your day or your lists, or ask it to reorganize things; it always shows changes before making them.`) +
     `<div class="chips">` + M.ASSISTANT_NAMES.map((n) => `<button class="chip ${d.assistantName === n ? "on" : ""}" data-act="setAssistant" data-val="${n}">${n}</button>`).join("") + `</div>`;
 
   h += voiceSettingsHtml(pg, d);
@@ -678,8 +581,9 @@ function settings(pg) {
     ["habits", "Streaks, points and levels"],
     ["nudges", "Gentle nudges (do this one, 3-week check, stuck projects, motivation)"],
     ["mapoffer", `Now and then, ${d.assistantName} offers to draw your projects as a mind map`],
+    ["datalog", `${d.assistantName} checks captures with a number in them, and logs progress under your goals and projects`],
   ].map(([k, label]) => `<label class="switch"><span>${esc(label)}</span><input type="checkbox" data-act="switch" data-key="${k}" ${M.on(d, k) ? "checked" : ""}><i></i></label>`).join("") +
-    btn("Run the first-time setup again", "page", { "data-page": "setup" });
+    btn("Set up places, areas of life and checklists", "page", { "data-page": "setup" });
 
   h += `<h4>Your name</h4>` + note("Helps the AI tell which actions in meeting notes are yours.") +
     `<div class="inline-add"><input data-bind="myName" placeholder="Name" value="${esc(pg.myName)}">${btn("Save", "saveName")}</div>`;
@@ -688,10 +592,10 @@ function settings(pg) {
 
   h += `<h4>What the AI has learned from you</h4>` + note(d.lessons.length === 0
     ? "Nothing yet. When you change an AI suggestion, the app remembers the change (up to 20) and sends it with later requests."
-    : `${d.lessons.length} correction(s) remembered and sent with AI requests, newest last:`) +
+    : `${plural(d.lessons.length, "correction")} remembered and sent with AI requests, newest last:`) +
     d.lessons.slice(-5).map((l) => `<div class="small muted">- ${esc(l)}</div>`).join("") + (d.lessons.length ? btn("Forget them all", "forgetLessons") : "");
 
-  h += `<h4>Contexts</h4>` + field("Your contexts, separated by commas", "contexts", pg.contexts, { rows: 2 }) + btn("Save contexts", "saveContexts", {}, "filled");
+  h += `<h4>${w("Contexts")}</h4>` + field(w("Your contexts, separated by commas"), "contexts", pg.contexts, { rows: 2 }) + btn(w("Save contexts"), "saveContexts", {}, "filled");
 
   const kb = Math.floor(R.exportJson().length / 1024) + 1;
   h += `<h4>Backup</h4>` + note(`Your lists are saved on this device (${kb} KB). Export a copy now and then, for example to Google Drive or iCloud Drive. The file works with the Android app too.`) +
@@ -717,7 +621,7 @@ function usageLog() {
   for (const m of months) {
     const rows = Object.entries(d.usage).filter(([k]) => k.startsWith(m + "|"));
     const cost = rows.reduce((a, [, v]) => a + ((v[1] ?? 0) * PRICE_IN + (v[2] ?? 0) * PRICE_OUT + (v[3] ?? 0) * 0.2 + (v[4] ?? 0) * 5.0) / 1_000_000, 0);
-    h += `<b class="small">${m}: about US$${cost.toFixed(2)}</b>` + rows.map(([k, v]) => `<div class="small">${esc(k.split("|")[1])}: ${v[0] ?? 0} call(s), ${Math.floor((v[1] ?? 0) / 1000)}k in, ${Math.floor((v[2] ?? 0) / 1000)}k out${(v[3] ?? 0) > 0 ? `, ${Math.floor(v[3] / 1000)}k from cache` : ""}</div>`).join("");
+    h += `<b class="small">${m}: about US$${cost.toFixed(2)}</b>` + rows.map(([k, v]) => `<div class="small">${esc(k.split("|")[1])}: ${plural(v[0] ?? 0, "call")}, ${Math.floor((v[1] ?? 0) / 1000)}k in, ${Math.floor((v[2] ?? 0) / 1000)}k out${(v[3] ?? 0) > 0 ? `, ${Math.floor(v[3] / 1000)}k from cache` : ""}</div>`).join("");
   }
   return h + note("Estimate at list price ($4 in / $20 out per million tokens; cached input $0.20). Your Anthropic console shows the exact bill.");
 }
@@ -726,7 +630,7 @@ function aiRatesNote() {
   const d = S.data, all = M.aiRates(d);
   let h = `<h4>How the AI's suggestions turn out</h4>`;
   if (all.total === 0) return h + note("Nothing yet. Each time you accept, change or turn down an AI suggestion, it's counted here.");
-  const line = (label, r) => `${label}: ${r.total} suggestion(s), ${r.pct(r.accepted)}% accepted as is, ${r.pct(r.edited)}% changed, ${r.pct(r.rejected)}% turned down`;
+  const line = (label, r) => `${label}: ${plural(r.total, "suggestion")}, ${r.pct(r.accepted)}% accepted as is, ${r.pct(r.edited)}% changed, ${r.pct(r.rejected)}% turned down`;
   const month = M.aiRates(d, M.todayStr().slice(0, 7));
   return h + (month.total ? `<div class="small">${line("This month", month)}</div>` : "") + `<div class="small">${line("All time", all)}</div>`;
 }
@@ -755,7 +659,7 @@ actions({
   saveName: () => R.update((d) => ({ ...d, myName: cur().myName.trim() })),
   forgetLessons: () => R.forgetLessons(),
   saveContexts: () => {
-    const list = [...new Set(cur().contexts.split(",").map((s) => s.trim()).filter(Boolean))];
+    const list = [...new Set(cur().contexts.split(",").map((s) => contextFromLabel(s.trim())).filter(Boolean))];
     if (list.length) R.update((d) => ({ ...d, contexts: list }));
   },
   exportData: async () => { await saveFile(`gtd-backup-${M.todayStr()}.json`, R.exportJson()); },
@@ -773,14 +677,14 @@ function mindsweep(pg) {
   const busy = S.working.includes(BRAIN_JOB);
   const words = pg.text.split(/\s+/).filter(Boolean).length;
   let h = `<div class="pad"><p>Empty your head. Talk about everything that has your attention: work, home, people, money, ideas. Ramble as long as you like; pauses are fine.</p>
-    <small style="color:${C.SOMEDAY}">Prefer to be prompted area by area? Use Guided mind sweep on the Inbox.</small>
+    <small style="color:${C.SOMEDAY}">Prefer to be prompted area by area? Use ${w("Guided mind sweep")} on the Inbox.</small>
     <div class="hrow">${pg.listening ? btn("Stop", "stopBrain", {}, "outline") + `<b class="listening">Listening...</b>` : btn(pg.text.trim() ? "Keep talking" : "Start talking", "listenBrain", {}, "filled") + (pg.text.trim() ? `<b class="warn">NOT listening</b>` : "")}</div>
     <p class="partial" data-partial>${esc(pg.partial ?? "")}</p>
     ${field("What you said (you can type or fix it here)", "text", pg.text, { rows: 9 })}
     ${sensitiveWarning(pg.text)}<small data-count="text">${words ? words + " words" : ""}</small>${err(pg.error)}${micHint()}`;
   if (busy) h += `<p style="color:${C.REVIEW}">Sorting this in the background. You can leave this page.</p>`;
   if (S.apiKey) {
-    h += btn(busy ? "Finding actions..." : "Find the actions with AI", "brainAi", { disabled: busy, "data-needs": "text" }, "filled") +
+    h += aiBtn(busy ? "Finding actions..." : "Find the actions with AI", "brainAi", { disabled: busy, "data-needs": "text" }, "filled") +
       note("Sends what you said to Claude. Results go to the review queue; nothing is filed until you accept it.");
   }
   h += btn("Just add each sentence to the inbox", "brainPlain", { "data-needs": "text", disabled: busy || !pg.text.trim() });
@@ -803,7 +707,7 @@ actions({
       const ps = await R.ai().extract("a spoken brain dump (speech-to-text, so expect some wrong words)", dump, [], R.aiContext());
       R.addProposals(ps, `Brain dump ${M.todayStr()}`);
       if (S.data.drafts.brain === dump) R.setDraft("brain", "");
-      return ps.length ? `Found ${ps.length} action(s) in your brain dump. They're at the top of your Inbox.` : "Your brain dump was sorted, but no actions were found. Your text is still saved.";
+      return ps.length ? `Found ${plural(ps.length, "action")} in your brain dump. They're at the top of your Inbox.` : "Your brain dump was sorted, but no actions were found. Your text is still saved.";
     });
     home("INBOX");
   },
@@ -823,7 +727,7 @@ function documents(pg) {
     files.map((f, i) => card(`<div class="hrow"><span class="grow">${esc(f.name)}</span>${btn("Remove", "removeDoc", { "data-i": i })}</div>`, C.REFERENCE, "tint")).join("") +
     field("What are these? (optional)", "about", pg.about ?? "", { hint: "For example: minutes from the November team meetings" }) + err(pg.error);
   if (!S.apiKey) h += noKey("read documents with AI");
-  else h += btn("Find the actions with AI", "docsAi", { disabled: !files.length }, "filled") + note("Sends the files to Claude. Results go to the review queue at the top of the Inbox.");
+  else h += aiBtn("Find the actions with AI", "docsAi", { disabled: !files.length }, "filled") + note("Sends the files to Claude. Results go to the review queue at the top of the Inbox.");
   return h + `</div>`;
 }
 
@@ -841,7 +745,7 @@ actions({
       if (total > MAX_FILE_BYTES) throw new Error("That's too much for one go. Try fewer files.");
       const ps = await R.ai().extract(what, null, files, R.aiContext());
       R.addProposals(ps, (picked.length === 1 ? picked[0].name : `${picked.length} documents`).slice(0, 40));
-      return ps.length ? `Found ${ps.length} action(s) in your documents. They're at the top of your Inbox.` : "No actions found in your documents.";
+      return ps.length ? `Found ${plural(ps.length, "action")} in your documents. They're at the top of your Inbox.` : "No actions found in your documents.";
     });
     home("INBOX");
   },
@@ -864,7 +768,7 @@ function sweep(pg) {
   const areas = sweepList(pg);
   let h = `<div class="pad">`;
   if (pg.phase === "setup") {
-    h += `<h2>A guided mind sweep</h2><p>Go through your life one area at a time. The app asks, you talk, and nothing is filed until you review it. About 15 to 30 minutes. Untick anything you want to skip today.</p>` +
+    h += `<h2>${say("A guided mind sweep", "Clear your head")}</h2><p>Go through your life one area at a time. The app asks, you talk, and nothing is filed until you review it. About 15 to 30 minutes. Untick anything you want to skip today.</p>` +
       all.map((a) => `<label class="tick"><input type="checkbox" data-act="sweepSkip" data-name="${esc(a.name)}" ${pg.skipped.includes(a.name) ? "" : "checked"}><span><b>${esc(a.name)}</b><small class="muted clamp">${esc(a.prompt)}</small></span></label>`).join("") +
       toggle("Read the prompts aloud", "readAloud", pg.readAloud);
     if (pg.editing == null) h += btn("Change the prompts", "sweepEdit");
@@ -887,10 +791,10 @@ function sweep(pg) {
   } else {
     const said = Object.entries(pg.answers).filter(([, v]) => v.trim());
     const busy = S.working.includes(SWEEP_JOB);
-    h += `<h2>Nice. Your head should feel a little lighter.</h2><p>You talked about ${said.length} area(s). This is saved until it's sorted.</p>` +
+    h += `<h2>Nice. Your head should feel a little lighter.</h2><p>You talked about ${plural(said.length, "area")}. This is saved until it's sorted.</p>` +
       said.map(([n, a]) => `<h5 style="color:${C.SOMEDAY}">${esc(n)}</h5><p class="small">${esc(a)}</p>`).join("") + err(pg.error);
     if (busy) h += `<p style="color:${C.REVIEW}">Sorting this in the background. You can leave this page.</p>`;
-    if (S.apiKey) h += btn(busy ? "Sorting..." : "Sort it all with AI", "sweepAi", { disabled: !said.length || busy }, "filled");
+    if (S.apiKey) h += aiBtn(busy ? "Sorting..." : "Sort it all with AI", "sweepAi", { disabled: !said.length || busy }, "filled");
     h += btn("Just add each sentence to the inbox", "sweepPlain", { disabled: !said.length || busy });
     if (!busy) h += btn("Start a new sweep", "sweepNew");
   }
@@ -941,7 +845,7 @@ actions({
       const ps = await R.ai().extract("a guided mind sweep, answered by voice area by area (speech-to-text, so expect some wrong words)", text, [], R.aiContext());
       R.addProposals(ps, `Mind sweep ${M.todayStr()}`);
       if (S.data.drafts.sweep === snapshot) R.setDraft("sweep", "");
-      return `Found ${ps.length} action(s) in your mind sweep. They're at the top of your Inbox.`;
+      return `Found ${plural(ps.length, "action")} in what you said. They're at the top of your Inbox.`;
     });
     home("INBOX");
   },
@@ -972,7 +876,7 @@ const HELP_CHIPS = [
   ["Draft a text message", "Draft a short text message for this."],
   ["Draft a document", "Draft the document or outline this needs."],
   ["Talk it through", "I'm not sure how to handle this. Help me think it through, one question at a time."],
-  ["Break it down", "This feels too big. Break it into small next physical actions."],
+  ["Break it down", "This feels too big. Break it into small next actions."],
 ];
 
 function assist(pg) {
@@ -985,7 +889,7 @@ function assist(pg) {
   h += pg.turns.map((t) => `<div class="bubble ${t.me ? "me" : "them"}">${esc(t.text)}</div>`).join("");
   if (pg.busy) h += `<p style="color:${C.SOMEDAY}">Thinking...</p>`;
   h += err(pg.error);
-  if (pg.found != null) h += `<p class="ok">Added ${pg.found} suggestion(s) to the top of your Inbox.</p>`;
+  if (pg.found != null) h += `<p class="ok">Added ${plural(pg.found, "suggestion")} to the top of your Inbox.</p>`;
   if (pg.turns.some((t) => !t.me)) {
     h += `<div class="rowb wrap">${btn(pg.copied ? "Copied" : "Copy", "helpCopy")}${btn("Send...", "helpShare")}${btn("Turn into next actions", "helpExtract", { disabled: pg.busy })}${btn("Mark done", "helpDone")}</div>`;
   }
@@ -1044,11 +948,11 @@ pageInit("ask", (pg) => {
 
 function ask(pg) {
   const d = S.data, name = d.assistantName;
-  if (!S.apiKey) return `<div class="pad"><p>Add your Claude API key in More > Settings so ${esc(name)} can answer.</p></div>`;
+  if (!S.apiKey) return `<div class="pad">${meetAssistant(name)}<p>To get started, I need a Claude API key: a code from Anthropic, the company behind the AI. You make one at console.anthropic.com and pay Anthropic for what you use. Then paste it in Settings, under AI. Everything else in the app works without me.</p>${btn("Open Settings", "section", { "data-name": "Settings" }, "filled")}</div>`;
   const exchanges = AskHistory.exchanges;
   let h = `<div class="pad chat">`;
   if (!exchanges.length) {
-    h += `<h3 style="color:${M.ASK_COLOR}">Ask ${esc(name)}</h3>` +
+    h += meetAssistant(name) +
       note(`Ask about your day or your lists, or ask for a change. For example: "What should I do next?", "What am I waiting on from Sam?", "Move all my John items to Mary.", "Make me a mind map of the car."`);
   }
   exchanges.forEach((e, i) => {
@@ -1099,12 +1003,47 @@ function askListen(pg) {
   });
 }
 
+/** Logs each weight and other entry, except one that looks like a slip or wasn't what was heard, which is returned to be confirmed. */
+function keepLogged(changes, heard, lately = heard) {
+  const ask = [], said = [];
+  for (const c of changes) {
+    const d = S.data, e = c.entry, x = c.weighIn;
+    if (e) {
+      const under = L.targetName(d, e.target);
+      // The number may have come up a moment ago, before a question about where it goes.
+      if (!under) said.push(`Which goal or project is ${e.text} for?`);
+      else if (e.sure && (e.value == null || L.saidAmount(lately, e.value))) { R.update((v) => L.addToLog(v, e)); said.push(L.loggedText(S.data, e)); }
+      else {
+        ask.push(c);
+        said.push(`I think ${e.text} goes in your ${e.log} log, under "${under}". Tap Apply if that's right, or tell me ${e.others?.length ? `if it's for ${e.others.map((o) => `"${o}"`).join(" or ")}.` : "what to change."}`);
+      }
+    } else if (x) {
+      const far = L.farFromLast(d, x);
+      if (!L.saidNumber(heard, x)) { ask.push(c); said.push(`I may have misheard. Did you mean ${L.amountOf(x)}? Tap Apply if so, or tell me the number again.`); }
+      else if (far) { ask.push(c); said.push(`${L.amountOf(x)} is a long way from your last one, ${L.amountOf(far)}. Tap Apply if it's right.`); }
+      else { R.update((v) => L.logWeight(v, x, c.weightGoal)); said.push(L.loggedWeightText(S.data, x)); }
+    }
+  }
+  return [said.join(" "), ask];
+}
+
 async function askSend(pg, text) {
   clearTimeout(askTimer);
   const q = [text, pg.partial].filter((x) => x && x.trim()).join(" ").trim();
   if (!q) return;
   pg.input = ""; pg.partial = ""; pg.error = null;
   if (pg.busy) { pg.queued = [pg.queued, q].filter((x) => x && x.trim()).join(" "); render(); return; }
+
+  // A weigh-in needs no AI: it goes straight in the log. A number that may have been misheard is only suggested.
+  const weighIn = L.misheardWeights(S.data, q)[0] ?? L.weighInFrom(S.data, q);
+  if (weighIn) {
+    const [said, ask] = keepLogged([{ op: "log_weight", itemIds: [], weighIn }], q);
+    AskHistory.exchanges.push({ question: q, answer: said, changes: ask, summary: "", applied: null, map: null, failed: false });
+    AskHistory.lastAt = Date.now();
+    if (pg.speakReplies) speaker.say(said);
+    render();
+    return;
+  }
 
   pg.busy = true; pg.waitedLong = false;
   const recent = AskHistory.exchanges.filter((e) => e.answer && !e.failed).map((e) => [e.question, e.answer]);
@@ -1118,14 +1057,20 @@ async function askSend(pg, text) {
     const [snapshot, ids] = M.assistantSnapshot(d);
     const raw = await R.ai().assistant(d.assistantName, snapshot, recent, q);
     const reply = M.parseAssistant(raw, ids, d);
-    AskHistory.exchanges[idx] = { question: q, answer: reply.reply, changes: reply.changes, summary: reply.summary, applied: null, map: reply.map, failed: false };
+    // A weight or other progress you mentioned is kept at once; anything else still waits for your OK.
+    // A correction takes an entry out as well as putting one in, so it's confirmed as a whole.
+    const fixing = reply.changes.some((c) => c.op === "unlog"), isEntry = (c) => !fixing && (c.op === "log_weight" || c.op === "log");
+    const entries = reply.changes.filter(isEntry), others = reply.changes.filter((c) => !isEntry(c));
+    const [said, ask] = entries.length ? keepLogged(entries, q, AskHistory.exchanges.slice(-3).map((e) => e.question).join(" ")) : ["", []];
+    const answer = !entries.length ? reply.reply : others.length ? `${reply.reply}\n${said}` : said;
+    AskHistory.exchanges[idx] = { question: q, answer, changes: [...ask, ...others], summary: others.length ? reply.summary : "", applied: null, map: reply.map, failed: false };
     AskHistory.lastAt = Date.now();
     if (reply.map && !reply.changes.length) {
       open({ type: "mindmap", scope: reply.map });
       if (pg.speakReplies) speaker.say(reply.reply);
       return;
     }
-    if (pg.speakReplies) speaker.say(reply.reply);
+    if (pg.speakReplies) speaker.say(answer);
   } catch (e) {
     const why = e.message || "Something went wrong.";
     const msg = `Sorry, I didn't get an answer back. ${why} Your question is back in the box: tap Ask to try again.`;
@@ -1165,21 +1110,21 @@ function setup(pg) {
   let h = `<div class="pad"><div class="meter"><i style="width:${((pg.step + 1) / steps) * 100}%;background:#00897B"></i></div>`;
   if (pg.step === 0) {
     h += `<h2>Get everything out of your head and into a system you trust.</h2>
-      <p>Here's the whole system on one page. Everything you take on follows this path, and every box is a list in the app. You can open this map any time from the map button at the top of the screen.</p>
+      <p>Here's the whole system on one page. Everything you take on follows this path, and every box is a list in the app. You can open this map any time from ${w("How GTD works")}, under More.</p>
       ${renderWorkflowMap(d, null, false)}`;
   } else if (pg.step === 1) {
     h += `<h2>Let's set it up for you</h2><p>A few quick steps, about 5 minutes. You can change all of it later.</p>` +
       field("Your first name (helps the AI read meeting notes)", "name", pg.name) + quoteCard(9);
   } else if (pg.step === 2) {
-    h += `<h2>Where do you get things done?</h2>` + note("Contexts group actions by place or tool, so you only see what you can do right now.") +
-      chips("contexts", [...new Set([...M.DEFAULT_CONTEXTS, ...pg.contexts])].map((c) => [c, c]), pg.contexts, true, true) +
+    h += `<h2>Where do you get things done?</h2>` + note(say("Contexts group actions by place or tool, so you only see what you can do right now.", "Actions are grouped by place or tool, so you only see what you can do right now.")) +
+      chips("contexts", [...new Set([...M.DEFAULT_CONTEXTS, ...pg.contexts])].map((c) => [c, contextLabel(c)]), pg.contexts, true, true) +
       `<div class="inline-add"><input data-bind="newContext" data-enter="setupAddContext" placeholder="Add your own" value="${esc(pg.newContext)}">${btn("Add", "setupAddContext", { "data-needs": "newContext", disabled: !pg.newContext.trim() })}</div>`;
   } else if (pg.step === 3) {
     h += `<h2>Which areas of life do you want to keep up?</h2>` + note("Each gets a monthly check-in so nothing quietly slips.") +
       chips("areas", [...new Set([...d.horizons.areas, ...Object.keys(M.AREA_CHECKINS)])].map((a) => [a, a]), pg.areas, true, true) +
       `<h4>Ready-made checklists to add</h4>` + chips("templates", M.CHECKLIST_TEMPLATES.map((t) => [t.name, t.name]), pg.templates, true, true);
   } else if (pg.step === 4) {
-    h += `<h2>Capture in 2 seconds</h2><p>The habit that makes GTD work is getting every thought down the moment you have it. Set this up:</p>` + homeScreenHelp();
+    h += `<h2>Capture in 2 seconds</h2><p>The habit that makes this work is getting every thought down the moment you have it. Set this up:</p>` + homeScreenHelp();
   } else {
     h += `<h2>AI helper (optional)</h2><p>With a Claude API key, the app sorts your inbox, pulls actions out of brain dumps, documents and photos, and helps draft emails. Without one, everything else still works.</p>` +
       field("Claude API key (from console.anthropic.com)", "key", pg.key, { type: "password" }) +
@@ -1217,21 +1162,21 @@ pageInit("mindmap", initMindMapPage);
 
 register({
   pages: {
-    clarify, edit: editItem, project: editProject, checklist: editChecklist, templates, section,
+    edit: editItem, project: editProject, checklist: editChecklist, templates, section,
     mindsweep, documents, sweep, assist, ask, setup, workflow: workflowPage, mindmap: mindMapPage,
   },
   titles: {
-    clarify: "Clarify", edit: "Edit", project: "Project", checklist: "Checklist", templates: "Checklist templates", section: (p) => p.name,
-    mindsweep: "Brain dump", documents: "Actions from documents", sweep: "Guided mind sweep", assist: "Help me do this", setup: "Welcome",
+    edit: "Edit", project: "Project", checklist: "Checklist", templates: "Checklist templates", section: (p) => sectionTitle(p.name),
+    mindsweep: "Brain dump", documents: "Actions from documents", sweep: () => w("Guided mind sweep"), assist: "Help me do this", setup: "Set up",
     ask: () => `Ask ${S.data.assistantName}`,
-    workflow: "How GTD works",
+    workflow: () => w("How GTD works"),
     mindmap: (p) => mindMapTitle(S.data, p.scope),
   },
   colors: {
-    clarify: C.REVIEW, project: M.PROJECT_COLOR, assist: C.SOMEDAY, mindsweep: C.CALENDAR, documents: C.CALENDAR, sweep: C.SOMEDAY,
+    project: M.PROJECT_COLOR, assist: C.SOMEDAY, mindsweep: C.CALENDAR, documents: C.CALENDAR, sweep: C.SOMEDAY,
     ask: M.ASK_COLOR, mindmap: M.ASK_COLOR, workflow: "#00897B",
     section: (p) => ({ Calendar: C.CALENDAR, "Someday/Maybe": C.SOMEDAY, Reference: C.REFERENCE, "Waiting for": C.WAITING, Done: C.DONE,
-      "Weekly review": C.NEXT, "Fresh start": C.NEXT, Horizons: M.PROJECT_COLOR }[p.name]),
+      "Weekly review": C.NEXT, Projects: M.PROJECT_COLOR, People: C.WAITING, [HIDDEN]: M.PROJECT_COLOR, "Fresh start": C.NEXT, Horizons: M.PROJECT_COLOR }[p.name]),
   },
 });
 
@@ -1245,7 +1190,7 @@ export function wireFileInputs() {
     R.runBackground("Reading your photo", async () => {
       const ps = await R.ai().extract("a photo of handwritten notes or a whiteboard", null, [await readAttachment(file)], R.aiContext());
       R.addProposals(ps, `Photo ${M.todayStr()}`);
-      return ps.length ? `Found ${ps.length} action(s) in your photo. They're at the top of your Inbox.` : "No actions found in that photo.";
+      return ps.length ? `Found ${plural(ps.length, "action")} in your photo. They're at the top of your Inbox.` : "No actions found in that photo.";
     });
     home("INBOX");
   });

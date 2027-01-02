@@ -1,4 +1,4 @@
-// Next Action for the web (v1.6.0): the same GTD app as on Android, for iPhone, iPad and any browser.
+// Next Action for the web (v2.0.0): the same GTD app as on Android, for iPhone, iPad and any browser.
 import * as M from "./model.js";
 import { S, init } from "./store.js";
 import { start, open, render } from "./ui.js";
@@ -12,8 +12,8 @@ start();
 
 initSync();
 
-// First time with an empty app: a short guided setup starting with the GTD workflow map.
-if (!S.data.onboarded && S.data.items.length === 0 && S.data.projects.length === 0) open({ type: "setup" });
+// First time with an empty app: one question and one box. Setup can wait.
+if (!S.data.onboarded && S.data.items.length === 0 && S.data.projects.length === 0) open({ type: "welcome" });
 if (S.loadError) { S.notice = [S.loadError, false]; render(); }
 
 // Bring-forward dates and Today move on at midnight; check when the app comes back to the front.
