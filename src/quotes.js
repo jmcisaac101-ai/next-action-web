@@ -1,4 +1,4 @@
-// Ported from Quotes.kt: 120 quotes from across history, plus David Allen.
+// Ported from Quotes.kt: 121 quotes from across history, plus David Allen.
 // Each QuoteCard spot gets its own shuffled deck for this session, with Back and Next.
 
 export const QUOTES = [
@@ -102,6 +102,7 @@ export const QUOTES = [
   // 1900s to today
   ["Far better is it to dare mighty things, to win glorious triumphs, even though checkered by failure, than to take rank with those poor spirits who neither enjoy much nor suffer much.", "Theodore Roosevelt, The Strenuous Life, 1899"],
   ["Nothing in the world is worth having or worth doing unless it means effort, pain, difficulty.", "Theodore Roosevelt, Labor Day speech, 1903"],
+  ["There is no labor from which most people shrink as they do from that of sustained and consecutive thought; it is the hardest work in the world.", "Wallace D. Wattles, The Science of Getting Rich, 1910"],
   ["Live in day-tight compartments.", "William Osler, A Way of Life, 1913"],
   ["Perfection is finally attained not when there is no longer anything to add, but when there is no longer anything to take away.", "Antoine de Saint-Exupéry, Wind, Sand and Stars"],
   ["Never give in, never give in, never, never, never, never, in nothing, great or small, large or petty.", "Winston Churchill, Harrow School, 1941"],
